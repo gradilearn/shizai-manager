@@ -1,6 +1,6 @@
 {
-    "build":  6,
-    "version":  "1.4.1",
-    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.4.1/app-release.apk",
-    "notes":  "Ganti nama aplikasi"
+    "build":  7,
+    "version":  "1.4.2",
+    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.4.2/app-release.apk",
+    "notes":  "Ganti nama aplikasi jadi キロクマップ"
 }
