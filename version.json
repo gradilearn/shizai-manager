@@ -1,6 +1,6 @@
 {
     "build":  6,
-    "version":  "1.4.0",
-    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.4.0/app-release.apk",
-    "notes":  "Sub produk, jadwal mingguan, saran bahan2"
+    "version":  "1.4.1",
+    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.4.1/app-release.apk",
+    "notes":  "Ganti nama aplikasi"
 }
