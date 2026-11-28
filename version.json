@@ -1,6 +1,6 @@
 {
-  "build": 3,
-  "version": "1.2.0",
-  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.2.0/app-release.apk",
-  "notes": "Versi awal dengan fitur update."
+    "build":  3,
+    "version":  "1.2.0",
+    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.2.0/app-release.apk",
+    "notes":  "Versi awal dengan fitur update"
 }
