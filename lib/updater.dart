@@ -11,7 +11,7 @@ import 'widgets.dart';
 
 /// Isi dengan alamat file version.json Anda (wajib https).
 /// Contoh: https://raw.githubusercontent.com/USERNAME/REPO/main/version.json
-const String kUpdateUrl = '';
+const String kUpdateUrl = 'https://raw.githubusercontent.com/gradilearn/shizai-manager/main/version.json';
 
 class UpdateInfo {
   UpdateInfo(this.build, this.version, this.apkUrl, this.notes);
