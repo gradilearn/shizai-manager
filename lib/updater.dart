@@ -141,7 +141,7 @@ Future<void> runUpdateFlow(BuildContext context, {bool manual = false}) async {
   final msg = await Updater.install(path);
   if (msg != null && context.mounted) {
     toast(context,
-        'Tidak bisa membuka installer. Izinkan "Pasang aplikasi tidak dikenal" untuk SHIZAI MANAGER lalu coba lagi.');
+        'Tidak bisa membuka installer. Izinkan "Pasang aplikasi tidak dikenal" untuk キロクマップ lalu coba lagi.');
   }
 }
 

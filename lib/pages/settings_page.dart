@@ -196,7 +196,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const SectionTitle('Tentang'),
             const AppCard(
               child: Text(
-                  'SHIZAI MANAGER\nDatabase referensi material produksi (BOM). '
+                  'キロクマップ\nDatabase referensi material produksi (BOM). '
                   'Semua data tersimpan lokal di perangkat dan bekerja tanpa internet.\n\n'
                   'Catatan: foto produk tidak ikut di backup JSON.',
                   style: TextStyle(color: C.text2, height: 1.4)),

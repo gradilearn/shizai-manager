@@ -67,11 +67,11 @@ class Backup {
       throw const FormatException('File bukan JSON yang valid.');
     }
     if (d is! Map ||
-        d['app'] != 'SHIZAI MANAGER' ||
+        d['app'] != 'キロクマップ' ||
         d['products'] is! List ||
         d['materials'] is! List ||
         d['product_materials'] is! List) {
-      throw const FormatException('File bukan backup SHIZAI MANAGER.');
+      throw const FormatException('File bukan backup キロクマップ.');
     }
     return BackupInfo(d, (d['products'] as List).length,
         (d['materials'] as List).length, '${d['exported_at'] ?? '-'}');

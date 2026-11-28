@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class C {
-  static const navy = Color(0xFF142B4A);
-  static const steel = Color(0xFF244B75);
-  static const soft = Color(0xFFEAF1F8);
-  static const bg = Color(0xFFF6F8FB);
-  static const text = Color(0xFF1E293B);
-  static const text2 = Color(0xFF64748B);
-  static const border = Color(0xFFE2E8F0);
+  // Palet mengikuti logo: biru royal + aksen kuning, dibuat lembut agar nyaman di mata.
+  static const navy = Color(0xFF0B3C9E); // biru tua: app bar, tombol utama
+  static const steel = Color(0xFF1565D8); // biru medium: ikon & aksen
+  static const soft = Color(0xFFE6EFFC); // biru sangat muda: chip, latar ikon
+  static const bg = Color(0xFFF4F7FC); // latar halaman
+  static const text = Color(0xFF16213A);
+  static const text2 = Color(0xFF5B6B86);
+  static const border = Color(0xFFDCE4F1);
   static const danger = Color(0xFFB3261E);
+  static const accent = Color(0xFFFDB927); // kuning logo
+  static const onAccent = Color(0xFF0A2A6B);
 }
 
 ThemeData buildTheme() {
@@ -42,7 +45,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: C.bg,
-    fontFamily: 'Roboto',
+    fontFamily: 'PlusJakartaSans',
     appBarTheme: const AppBarTheme(
       backgroundColor: C.navy,
       foregroundColor: Colors.white,
@@ -88,8 +91,8 @@ ThemeData buildTheme() {
       style: TextButton.styleFrom(foregroundColor: C.navy),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: C.navy,
-      foregroundColor: Colors.white,
+      backgroundColor: C.accent,
+      foregroundColor: C.onAccent,
       elevation: 2,
     ),
     inputDecorationTheme: InputDecorationTheme(

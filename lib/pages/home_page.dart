@@ -6,10 +6,10 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'product_detail_page.dart';
+import 'search_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.onGoto});
-  final void Function(int index, {String? query}) onGoto;
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -17,6 +17,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _search = TextEditingController();
+  final _focus = FocusNode();
   int _products = 0, _materials = 0;
   List<Rec> _added = [], _opened = [];
   String _name = '';
@@ -32,6 +33,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     dataVersion.removeListener(_load);
     _search.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -63,6 +65,15 @@ class _HomePageState extends State<HomePage> {
                 ? 'Selamat sore'
                 : 'Selamat malam';
     return _name.isEmpty ? t : '$t, $_name';
+  }
+
+  Future<void> _go(String q) async {
+    q = q.trim();
+    if (q.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => SearchPage(initialQuery: q)));
+    _search.clear();
   }
 
   Future<void> _open(Rec r) async {
@@ -113,16 +124,14 @@ class _HomePageState extends State<HomePage> {
               20, MediaQuery.of(context).padding.top + 14, 20, 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                    color: C.soft, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.inventory_2, color: C.navy),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset('assets/icon/icon.png', width: 40, height: 40),
               ),
+
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('SHIZAI MANAGER',
+                child: Text('キロクマップ',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: Colors.white,
@@ -137,14 +146,46 @@ class _HomePageState extends State<HomePage> {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 17)),
             const SizedBox(height: 12),
-            SearchField(
-              controller: _search,
-              hint: 'Cari shizai atau produk',
-              onSubmitted: (q) {
-                if (q.trim().isEmpty) return;
-                FocusScope.of(context).unfocus();
-                widget.onGoto(2, query: q.trim());
+            RawAutocomplete<String>(
+              textEditingController: _search,
+              focusNode: _focus,
+              optionsBuilder: (v) async {
+                final q = v.text.trim();
+                if (q.isEmpty) return const Iterable<String>.empty();
+                return AppDb.I.suggestSearch(q);
               },
+              onSelected: _go,
+              fieldViewBuilder: (ctx, c, f, _) => SearchField(
+                controller: c,
+                focusNode: f,
+                hint: 'Cari',
+                onSubmitted: _go,
+              ),
+              optionsViewBuilder: (ctx, onSel, opts) => Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4,
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        maxHeight: 240,
+                        maxWidth: MediaQuery.of(context).size.width - 40),
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      children: [
+                        for (final o in opts)
+                          ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.search, size: 18),
+                              title: Text(o),
+                              onTap: () => onSel(o)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ]),
         ),
@@ -158,7 +199,7 @@ class _HomePageState extends State<HomePage> {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _stat(Icons.inventory_2_outlined, 'Produk terdaftar', _products),
                   const SizedBox(width: 12),
-                  _stat(Icons.layers_outlined, 'Jenis shizai', _materials),
+                  _stat(Icons.layers_outlined, 'Jenis bahan', _materials),
                 ]),
                 _list('Terakhir ditambahkan', _added,
                     'Belum ada produk. Tambahkan dari tab Produk.'),

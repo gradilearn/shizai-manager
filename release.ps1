@@ -21,6 +21,6 @@ $json = [ordered]@{
 } | ConvertTo-Json
 [System.IO.File]::WriteAllText("$PWD\version.json", $json, (New-Object System.Text.UTF8Encoding $false))
 
-git add -A
+git add version.json
 git commit -m "Rilis v$ver"
 git push

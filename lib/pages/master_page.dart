@@ -7,7 +7,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-/// Kelola Master Shizai: daftar semua material yang bisa dipakai ulang.
+/// Kelola Master Bahan: daftar semua material yang bisa dipakai ulang.
 class MasterPage extends StatefulWidget {
   const MasterPage({super.key});
   @override
@@ -49,16 +49,15 @@ class _MasterPageState extends State<MasterPage> {
 
   Future<void> _edit([Rec? m]) async {
     final name = TextEditingController(text: s(m?['name']));
-    int cat = m == null ? 1 : toInt(m['category_id']);
     final key = GlobalKey<FormState>();
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setD) => AlertDialog(
+        builder: (ctx, _) => AlertDialog(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
-          title: Text(m == null ? 'Shizai baru' : 'Edit shizai'),
+          title: Text(m == null ? 'Bahan baru' : 'Edit bahan'),
           content: SingleChildScrollView(
             child: Form(
               key: key,
@@ -66,20 +65,9 @@ class _MasterPageState extends State<MasterPage> {
                 TextFormField(
                   controller: name,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Nama shizai *'),
+                  decoration: const InputDecoration(labelText: 'Nama bahan *'),
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: cat,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Kategori'),
-                  items: [
-                    for (final c in kCats)
-                      DropdownMenuItem(value: c.id, child: Text(c.name)),
-                  ],
-                  onChanged: m == null ? (v) => setD(() => cat = v ?? cat) : null,
                 ),
               ]),
             ),
@@ -101,8 +89,7 @@ class _MasterPageState extends State<MasterPage> {
     if (ok == true) {
       final err = await AppDb.I.saveMaterial(
           id: m == null ? null : toInt(m['id']),
-          name: name.text,
-          categoryId: cat);
+          name: name.text);
       if (!mounted) return;
       if (err != null) {
         toast(context, err);
@@ -118,7 +105,7 @@ class _MasterPageState extends State<MasterPage> {
   Future<void> _delete(Rec m) async {
     final ok = await confirm(context,
         title: 'Hapus shizai?',
-        message: '"${s(m['name'])}" akan dihapus dari Master Shizai.',
+        message: '"${s(m['name'])}" akan dihapus dari Master Bahan.',
         ok: 'Hapus',
         danger: true);
     if (!ok) return;
@@ -136,7 +123,7 @@ class _MasterPageState extends State<MasterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Master Shizai')),
+      appBar: AppBar(title: const Text('Master Bahan')),
       floatingActionButton: FloatingActionButton(
           onPressed: () => _edit(),
           tooltip: 'Tambah shizai',
@@ -174,7 +161,6 @@ class _MasterPageState extends State<MasterPage> {
                                             fontSize: 15)),
                                     const SizedBox(height: 6),
                                     Wrap(spacing: 6, runSpacing: 6, children: [
-                                      Tag(catById(toInt(m['category_id'])).code),
                                       Tag('${toInt(m['used_by'])} produk'),
                                     ]),
                                   ]),

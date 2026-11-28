@@ -7,9 +7,12 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'product_detail_page.dart';
+import 'sub_product_detail_page.dart';
 
+/// Hasil pencarian bahan, produk, dan sub produk. Dibuka dari kolom Cari di Home.
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.initialQuery = ''});
+  final String initialQuery;
   @override
   State<SearchPage> createState() => _SearchPageState();
 }
@@ -17,32 +20,21 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final _ctrl = TextEditingController();
   Timer? _debounce;
-  List<Rec> _mats = [], _prods = [];
+  List<Rec> _mats = [], _prods = [], _subs = [];
   String _q = '';
-  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
-    pendingSearch.addListener(_fromHome);
-    dataVersion.addListener(_run);
+    _ctrl.text = widget.initialQuery;
+    if (widget.initialQuery.isNotEmpty) _run();
   }
 
   @override
   void dispose() {
-    pendingSearch.removeListener(_fromHome);
-    dataVersion.removeListener(_run);
     _debounce?.cancel();
     _ctrl.dispose();
     super.dispose();
-  }
-
-  void _fromHome() {
-    final q = pendingSearch.value;
-    if (q.isEmpty) return;
-    pendingSearch.value = '';
-    _ctrl.text = q;
-    _run();
   }
 
   void _onChanged(String _) {
@@ -58,42 +50,43 @@ class _SearchPageState extends State<SearchPage> {
           _q = '';
           _mats = [];
           _prods = [];
+          _subs = [];
         });
       }
       return;
     }
-    setState(() => _busy = true);
     final m = await AppDb.I.searchMaterials(q);
-    final p = await AppDb.I.searchProducts(q);
+    final p = await AppDb.I.listProducts(q);
+    final sp = await AppDb.I.searchSubProducts(q);
     if (!mounted || _ctrl.text.trim() != q) return;
     setState(() {
       _q = q;
       _mats = m;
       _prods = p;
-      _busy = false;
+      _subs = sp;
     });
   }
 
-  void _open(int id) => Navigator.push(
+  void _openProduct(int id) => Navigator.push(
       context, MaterialPageRoute(builder: (_) => ProductDetailPage(id: id)));
+
+  void _openSub(int id) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => SubProductDetailPage(id: id)));
 
   @override
   Widget build(BuildContext context) {
-    final empty = _q.isNotEmpty && _mats.isEmpty && _prods.isEmpty && !_busy;
+    final empty = _q.isNotEmpty && _mats.isEmpty && _prods.isEmpty && _subs.isEmpty;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cari Shizai')),
+      appBar: AppBar(title: const Text('Cari')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: SearchField(
-              controller: _ctrl,
-              hint: 'Nama shizai atau nama produk',
-              onChanged: _onChanged),
+              controller: _ctrl, hint: 'Cari bahan, produk, atau sub produk', onChanged: _onChanged),
         ),
         Expanded(
           child: _q.isEmpty
-              ? const EmptyState(Icons.manage_search,
-                  'Cari shizai atau produk',
+              ? const EmptyState(Icons.search, 'Cari bahan atau produk',
                   subtitle:
                       'Contoh: ketik "Soy Sauce" untuk melihat semua produk yang memakainya.')
               : empty
@@ -103,14 +96,41 @@ class _SearchPageState extends State<SearchPage> {
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                       children: [
-                        if (_mats.isNotEmpty) SectionTitle('Shizai (${_mats.length})'),
+                        if (_mats.isNotEmpty) SectionTitle('Bahan (${_mats.length})'),
                         for (final m in _mats) _materialCard(m),
                         if (_prods.isNotEmpty) SectionTitle('Produk (${_prods.length})'),
                         for (final r in _prods)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: ProductCard(
-                                row: r, onTap: () => _open(toInt(r['id']))),
+                                row: r, onTap: () => _openProduct(toInt(r['id']))),
+                          ),
+                        if (_subs.isNotEmpty)
+                          SectionTitle('Sub produk (${_subs.length})'),
+                        for (final sp in _subs)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: AppCard(
+                              onTap: () => _openSub(toInt(sp['id'])),
+                              child: Row(children: [
+                                const Icon(Icons.layers_outlined, color: C.navy),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(s(sp['name']),
+                                            style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 15)),
+                                        Text(s(sp['product_name']),
+                                            style: const TextStyle(
+                                                color: C.text2, fontSize: 13)),
+                                      ]),
+                                ),
+                                const Icon(Icons.chevron_right, color: C.text2),
+                              ]),
+                            ),
                           ),
                       ],
                     ),
@@ -125,30 +145,36 @@ class _SearchPageState extends State<SearchPage> {
       padding: const EdgeInsets.only(bottom: 10),
       child: AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(s(m['name']),
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w700, color: C.text)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            Tag(s(m['category_name']), icon: catById(toInt(m['category_id'])).icon),
-            Tag('${usages.length} produk'),
+          Row(children: [
+            Expanded(
+              child: Text(s(m['name']),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700, color: C.text)),
+            ),
+            Tag('${usages.length} pemakaian'),
           ]),
           const SizedBox(height: 8),
           if (usages.isEmpty)
-            const Text('Belum dipakai oleh produk mana pun.',
+            const Text('Belum dipakai oleh sub produk mana pun.',
                 style: TextStyle(color: C.text2))
           else
             for (final u in usages)
               InkWell(
-                onTap: () => _open(toInt(u['product_id'])),
+                onTap: () => _openSub(toInt(u['sub_id'])),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: const BoxDecoration(
                       border: Border(top: BorderSide(color: C.border))),
                   child: Row(children: [
                     Expanded(
-                      child: Text(s(u['product_name']),
-                          style: const TextStyle(fontWeight: FontWeight.w500)),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s(u['product_name']),
+                                style: const TextStyle(fontWeight: FontWeight.w500)),
+                            Text(s(u['sub_name']),
+                                style: const TextStyle(color: C.text2, fontSize: 13)),
+                          ]),
                     ),
                     Text(
                         '${fmtQty(toDbl(u['quantity']))}${s(u['unit']).isEmpty ? '' : ' ${s(u['unit'])}'}',

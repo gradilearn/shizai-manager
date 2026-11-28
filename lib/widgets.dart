@@ -138,15 +138,22 @@ class EmptyState extends StatelessWidget {
 
 class SearchField extends StatelessWidget {
   const SearchField(
-      {super.key, required this.controller, required this.hint, this.onChanged, this.onSubmitted});
+      {super.key,
+      required this.controller,
+      required this.hint,
+      this.onChanged,
+      this.onSubmitted,
+      this.focusNode});
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => TextField(
         controller: controller,
+        focusNode: focusNode,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         textInputAction: TextInputAction.search,
@@ -168,7 +175,33 @@ class SearchField extends StatelessWidget {
       );
 }
 
-/// Kartu produk yang dipakai di Home dan halaman Produk.
+/// Menu titik tiga: Edit, Copy, Hapus.
+Widget rowMenu(
+        {required VoidCallback onEdit,
+        required VoidCallback onCopy,
+        required VoidCallback onDelete}) =>
+    PopupMenuButton<String>(
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      onSelected: (v) {
+        if (v == 'edit') {
+          onEdit();
+        } else if (v == 'copy') {
+          onCopy();
+        } else {
+          onDelete();
+        }
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'edit', child: Text('Edit')),
+        PopupMenuItem(value: 'copy', child: Text('Copy')),
+        PopupMenuItem(
+            value: 'delete',
+            child: Text('Hapus', style: TextStyle(color: C.danger))),
+      ],
+    );
+
+/// Kartu produk yang dipakai di Home, Produk, dan hasil pencarian.
 class ProductCard extends StatelessWidget {
   const ProductCard(
       {super.key, required this.row, required this.onTap, this.menu});
@@ -178,7 +211,6 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cat = s(row['category']);
     return AppCard(
       onTap: onTap,
       child: Row(children: [
@@ -198,11 +230,8 @@ class ProductCard extends StatelessWidget {
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w700, color: C.text)),
             const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              if (cat.isNotEmpty) Tag(cat),
-              Tag('${toInt(row['material_count'])} shizai',
-                  icon: Icons.layers_outlined),
-            ]),
+            Tag('${toInt(row['sub_count'])} sub produk',
+                icon: Icons.layers_outlined),
           ]),
         ),
         if (menu != null) menu!,

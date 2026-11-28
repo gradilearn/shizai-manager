@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'pages/home_page.dart';
 import 'pages/products_page.dart';
-import 'pages/search_page.dart';
+import 'pages/schedule_page.dart';
 import 'pages/settings_page.dart';
+import 'db.dart';
 import 'theme.dart';
 import 'updater.dart';
-import 'widgets.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  AppDb.I.refreshCats();
   runApp(const ShizaiApp());
 }
 
@@ -18,7 +19,7 @@ class ShizaiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'SHIZAI MANAGER',
+        title: 'キロクマップ',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Batasi pembesaran font sistem agar layout tidak pecah di HP berlayar kecil.
@@ -42,7 +43,20 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
+  final _pc = PageController();
   int _index = 0;
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int i) {
+    setState(() => _index = i);
+    _pc.animateToPage(i,
+        duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic);
+  }
 
   @override
   void initState() {
@@ -51,28 +65,27 @@ class _ShellState extends State<Shell> {
         .addPostFrameCallback((_) => maybeAutoCheck(context));
   }
 
-  void _goto(int i, {String? query}) {
-    if (query != null) pendingSearch.value = query;
-    setState(() => _index = i);
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _index = 0);
+        if (!didPop) _goTo(0);
       },
       child: Scaffold(
-        body: IndexedStack(index: _index, children: [
-          HomePage(onGoto: _goto),
-          const ProductsPage(),
-          const SearchPage(),
-          const SettingsPage(),
-        ]),
+        body: PageView(
+          controller: _pc,
+          onPageChanged: (i) => setState(() => _index = i),
+          children: const [
+            _KeepAlive(child: HomePage()),
+            _KeepAlive(child: ProductsPage()),
+            _KeepAlive(child: SchedulePage()),
+            _KeepAlive(child: SettingsPage()),
+          ],
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: _goTo,
           destinations: const [
             NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -83,9 +96,9 @@ class _ShellState extends State<Shell> {
                 selectedIcon: Icon(Icons.inventory_2),
                 label: 'Produk'),
             NavigationDestination(
-                icon: Icon(Icons.manage_search_outlined),
-                selectedIcon: Icon(Icons.manage_search),
-                label: 'Cari Shizai'),
+                icon: Icon(Icons.calendar_month_outlined),
+                selectedIcon: Icon(Icons.calendar_month),
+                label: 'Jadwal'),
             NavigationDestination(
                 icon: Icon(Icons.settings_outlined),
                 selectedIcon: Icon(Icons.settings),
@@ -94,5 +107,24 @@ class _ShellState extends State<Shell> {
         ),
       ),
     );
+  }
+}
+
+/// Menjaga halaman tab tetap hidup saat digeser (state & scroll tidak hilang).
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+  final Widget child;
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

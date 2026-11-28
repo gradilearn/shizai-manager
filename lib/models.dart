@@ -1,32 +1,28 @@
 import 'package:flutter/material.dart';
 
-class Cat {
-  const Cat(this.id, this.code, this.name, this.icon);
+/// Satu bagian material pada sub produk (mis. CHOUMIEKI / SHIZAI).
+/// Judul dan satuan bawaan bisa diubah pengguna dan tersimpan di database.
+class CatInfo {
+  const CatInfo(this.id, this.name, this.unit);
   final int id;
-  final String code;
   final String name;
-  final IconData icon;
+  final String unit;
+  IconData get icon =>
+      id == 2 ? Icons.water_drop_outlined : Icons.inventory_2_outlined;
 }
 
-const List<Cat> kCats = [
-  Cat(1, 'SHIZAI', 'SHIZAI', Icons.inventory_2_outlined),
-  Cat(2, 'CHOUMIEKI', 'CHOUMIEKI', Icons.water_drop_outlined),
-];
+const List<String> kUnits = ['g', 'l', 'kg', 'lbr', 'pack'];
 
-/// Kategori lama (3 = FUZAI, 4 = YOUKI, dst.) digabung ke SHIZAI.
+final ValueNotifier<List<CatInfo>> catsNotifier = ValueNotifier<List<CatInfo>>(
+    const [CatInfo(2, 'CHOUMIEKI', 'kg'), CatInfo(1, 'SHIZAI', 'kg')]);
+
+List<CatInfo> get cats => catsNotifier.value;
+
+CatInfo catById(int id) =>
+    cats.firstWhere((c) => c.id == id, orElse: () => cats.first);
+
+/// Kategori lama (3 = FUZAI, 4 = YOUKI, dst.) digabung ke SHIZAI (id 1).
 int normCat(Object? v) => toInt(v) == 2 ? 2 : 1;
-
-/// Memecah teks "10 kg" menjadi (10, "kg"). Teks tanpa angka di depan
-/// (mis. "secukupnya") disimpan utuh sebagai satuan dengan jumlah 0.
-(double, String) parseAmount(String text) {
-  final t = text.trim();
-  final m = RegExp(r'^(\d+(?:[.,]\d+)?)\s*(.*)$').firstMatch(t);
-  if (m == null) return (0, t);
-  return (double.parse(m.group(1)!.replaceAll(',', '.')), m.group(2)!.trim());
-}
-
-Cat catById(int id) =>
-    kCats.firstWhere((c) => c.id == id, orElse: () => kCats.first);
 
 String s(Object? v) => v == null ? '' : v.toString();
 int toInt(Object? v) => v is num ? v.toInt() : int.tryParse(s(v)) ?? 0;
@@ -39,7 +35,16 @@ String fmtQty(double v) {
   return t.replaceFirst(RegExp(r'\.$'), '');
 }
 
-/// Satu baris material pada sebuah produk (belum / sudah tersimpan).
+/// Memecah teks "10 kg" menjadi (10, "kg"). Teks tanpa angka di depan
+/// (mis. "secukupnya") disimpan utuh sebagai satuan dengan jumlah 0.
+(double, String) parseAmount(String text) {
+  final t = text.trim();
+  final m = RegExp(r'^(\d+(?:[.,]\d+)?)\s*(.*)$').firstMatch(t);
+  if (m == null) return (0, t);
+  return (double.parse(m.group(1)!.replaceAll(',', '.')), m.group(2)!.trim());
+}
+
+/// Satu baris bahan pada sebuah sub produk.
 class ItemDraft {
   ItemDraft({
     this.materialId,

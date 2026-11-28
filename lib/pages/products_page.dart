@@ -1,11 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../db.dart';
+import '../files.dart';
 import '../models.dart';
-import '../theme.dart';
 import '../widgets.dart';
 import 'product_detail_page.dart';
 import 'product_form_page.dart';
@@ -51,9 +50,15 @@ class _ProductsPageState extends State<ProductsPage> {
     _debounce = Timer(const Duration(milliseconds: 200), _load);
   }
 
+  void _openDetail(int id) {
+    Navigator.push(context,
+        MaterialPageRoute(builder: (_) => ProductDetailPage(id: id)));
+  }
+
   Future<void> _add() async {
-    await Navigator.push(
+    final id = await Navigator.push<int>(
         context, MaterialPageRoute(builder: (_) => const ProductFormPage()));
+    if (id != null && mounted) _openDetail(id); // lanjut menambah sub produk
   }
 
   Future<void> _edit(Rec r) async {
@@ -61,25 +66,24 @@ class _ProductsPageState extends State<ProductsPage> {
         MaterialPageRoute(builder: (_) => ProductFormPage(productId: toInt(r['id']))));
   }
 
-  Future<void> _open(Rec r) async {
-    await Navigator.push(context,
-        MaterialPageRoute(builder: (_) => ProductDetailPage(id: toInt(r['id']))));
+  Future<void> _copy(Rec r) async {
+    final newId = await AppDb.I.copyProduct(toInt(r['id']));
+    final photo = await copyPhotoFile(r['photo_path'] as String?);
+    if (photo != null) await AppDb.I.setPhoto(newId, photo);
+    bumpData();
+    if (mounted) toast(context, 'Produk berhasil dicopy');
   }
 
   Future<void> _delete(Rec r) async {
     final ok = await confirm(context,
         title: 'Hapus produk?',
         message:
-            '"${s(r['name'])}" beserta daftar materialnya akan dihapus. Master Shizai tidak ikut terhapus.',
+            '"${s(r['name'])}" beserta seluruh sub produk dan bahannya akan dihapus.',
         ok: 'Hapus',
         danger: true);
     if (!ok) return;
     final photo = await AppDb.I.deleteProduct(toInt(r['id']));
-    if (photo != null) {
-      try {
-        await File(photo).delete();
-      } catch (_) {}
-    }
+    await deleteFileQuiet(photo);
     bumpData();
     if (mounted) toast(context, 'Produk dihapus');
   }
@@ -117,18 +121,11 @@ class _ProductsPageState extends State<ProductsPage> {
                         final r = _rows[i];
                         return ProductCard(
                           row: r,
-                          onTap: () => _open(r),
-                          menu: PopupMenuButton<String>(
-                            color: Colors.white,
-                            surfaceTintColor: Colors.transparent,
-                            onSelected: (v) => v == 'edit' ? _edit(r) : _delete(r),
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(value: 'edit', child: Text('Edit')),
-                              PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Hapus',
-                                      style: TextStyle(color: C.danger))),
-                            ],
+                          onTap: () => _openDetail(toInt(r['id'])),
+                          menu: rowMenu(
+                            onEdit: () => _edit(r),
+                            onCopy: () => _copy(r),
+                            onDelete: () => _delete(r),
                           ),
                         );
                       },
