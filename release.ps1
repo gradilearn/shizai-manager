@@ -1,4 +1,4 @@
-param([string]$Notes = "Pembaruan")
+param([string]$Notes = "Pembaruan", [switch]$SkipBuild)
 $ErrorActionPreference = "Stop"
 $repo = "gradilearn/shizai-manager"
 
@@ -6,8 +6,10 @@ $m = Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)\+(\d+)'
 $ver = $m.Matches[0].Groups[1].Value
 $build = [int]$m.Matches[0].Groups[2].Value
 
-flutter build apk --release
-if ($LASTEXITCODE -ne 0) { throw "Build gagal" }
+if (-not $SkipBuild) {
+  flutter build apk --release
+  if ($LASTEXITCODE -ne 0) { throw "Build gagal" }
+}
 
 gh release create "v$ver" "build\app\outputs\flutter-apk\app-release.apk" --repo $repo --title "v$ver" --notes $Notes
 if ($LASTEXITCODE -ne 0) { throw "Release gagal" }
