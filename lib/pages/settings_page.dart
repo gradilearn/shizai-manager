@@ -6,6 +6,8 @@ import '../db.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'master_page.dart';
+import '../updater.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -16,11 +18,15 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   String _name = '';
   bool _busy = false;
+  String _ver = '';
 
   @override
   void initState() {
     super.initState();
     _loadName();
+    PackageInfo.fromPlatform().then((i) {
+      if (mounted) setState(() => _ver = '${i.version} (build ${i.buildNumber})');
+    });
   }
 
   Future<void> _loadName() async {
@@ -181,10 +187,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 'Kirim file JSON lewat aplikasi lain', _share),
             _tile(Icons.restore, 'Import dari JSON',
                 'Pulihkan data — selalu meminta konfirmasi', _import),
+            const SectionTitle('Pembaruan'),
+            _tile(Icons.system_update, 'Periksa pembaruan',
+                _ver.isEmpty ? 'Unduh versi terbaru bila tersedia' : 'Versi saat ini $_ver',
+                () {
+              runUpdateFlow(context, manual: true);
+            }),
             const SectionTitle('Tentang'),
             const AppCard(
               child: Text(
-                  'SHIZAI MANAGER v1.1.0\nDatabase referensi material produksi (BOM). '
+                  'SHIZAI MANAGER\nDatabase referensi material produksi (BOM). '
                   'Semua data tersimpan lokal di perangkat dan bekerja tanpa internet.\n\n'
                   'Catatan: foto produk tidak ikut di backup JSON.',
                   style: TextStyle(color: C.text2, height: 1.4)),

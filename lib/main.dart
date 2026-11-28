@@ -5,6 +5,7 @@ import 'pages/products_page.dart';
 import 'pages/search_page.dart';
 import 'pages/settings_page.dart';
 import 'theme.dart';
+import 'updater.dart';
 import 'widgets.dart';
 
 void main() {
@@ -42,6 +43,13 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => maybeAutoCheck(context));
+  }
 
   void _goto(int i, {String? query}) {
     if (query != null) pendingSearch.value = query;

@@ -1,0 +1,6 @@
+{
+  "build": 4,
+  "version": "1.3.0",
+  "apk_url": "https://github.com/USERNAME/REPO/releases/download/v1.3.0/app-release.apk",
+  "notes": "Perbaikan form dan tampilan."
+}
