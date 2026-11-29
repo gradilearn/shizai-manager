@@ -1,6 +1,6 @@
 {
-    "build":  9,
-    "version":  "1.4.4",
-    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.4.4/app-release.apk",
-    "notes":  "Swipe antar menu"
+    "build":  10,
+    "version":  "1.5.0",
+    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.5.0/app-release.apk",
+    "notes":  "Bahasa, tema gelap, tanpa sub produk"
 }
