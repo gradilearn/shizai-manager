@@ -7,11 +7,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n.dart';
 import 'widgets.dart';
 
 /// Isi dengan alamat file version.json Anda (wajib https).
 /// Contoh: https://raw.githubusercontent.com/USERNAME/REPO/main/version.json
-const String kUpdateUrl = 'https://raw.githubusercontent.com/gradilearn/shizai-manager/main/version.json';
+const String kUpdateUrl =
+    'https://raw.githubusercontent.com/gradilearn/shizai-manager/main/version.json';
 
 class UpdateInfo {
   UpdateInfo(this.build, this.version, this.apkUrl, this.notes);
@@ -89,21 +91,21 @@ Future<void> runUpdateFlow(BuildContext context, {bool manual = false}) async {
     info = await Updater.check();
   } catch (e) {
     if (manual && context.mounted) {
-      toast(context, 'Tidak dapat memeriksa pembaruan. Periksa koneksi internet.');
+      toast(context, tr('upd_check_fail'));
     }
     return;
   }
   if (!context.mounted) return;
   if (info == null) {
-    if (manual) toast(context, 'Aplikasi sudah versi terbaru');
+    if (manual) toast(context, tr('upd_latest'));
     return;
   }
 
   final notes = info.notes.isEmpty ? '' : '\n\n${info.notes}';
   final ok = await confirm(context,
-      title: 'Pembaruan tersedia',
-      message: 'Versi ${info.version}$notes\n\nData Anda tetap aman.',
-      ok: 'Update');
+      title: tr('upd_available'),
+      message: tr('upd_msg', [info.version, notes]),
+      ok: tr('upd_ok'));
   if (!ok || !context.mounted) return;
 
   final progress = ValueNotifier<double>(0);
@@ -113,9 +115,7 @@ Future<void> runUpdateFlow(BuildContext context, {bool manual = false}) async {
     builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Mengunduh pembaruan'),
+        title: Text(tr('upd_downloading')),
         content: ValueListenableBuilder<double>(
           valueListenable: progress,
           builder: (_, v, __) => LinearProgressIndicator(value: v > 0 ? v : null),
@@ -135,13 +135,12 @@ Future<void> runUpdateFlow(BuildContext context, {bool manual = false}) async {
   progress.dispose();
   if (!context.mounted) return;
   if (error != null || path == null) {
-    toast(context, 'Unduhan gagal. Coba lagi nanti.');
+    toast(context, tr('upd_dl_fail'));
     return;
   }
   final msg = await Updater.install(path);
   if (msg != null && context.mounted) {
-    toast(context,
-        'Tidak bisa membuka installer. Izinkan "Pasang aplikasi tidak dikenal" untuk キロクマップ lalu coba lagi.');
+    toast(context, tr('upd_installer'));
   }
 }
 

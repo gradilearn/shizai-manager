@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'db.dart';
+import 'l10n.dart';
 
 class BackupInfo {
   BackupInfo(this.data, this.products, this.materials, this.exportedAt);
@@ -32,7 +33,7 @@ class Backup {
   static Future<String?> saveToDevice() async {
     final bytes = Uint8List.fromList(utf8.encode(await _json()));
     return FilePicker.platform.saveFile(
-      dialogTitle: 'Simpan backup',
+      dialogTitle: tr('backup_save_title'),
       fileName: _fileName(),
       bytes: bytes,
       type: FileType.custom,
@@ -44,7 +45,7 @@ class Backup {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/${_fileName()}');
     await f.writeAsString(await _json());
-    await Share.shareXFiles([XFile(f.path)], subject: 'Backup SHIZAI MANAGER');
+    await Share.shareXFiles([XFile(f.path)], subject: 'Backup キロクマップ');
   }
 
   /// Memilih file & memvalidasi. Null jika dibatalkan; melempar FormatException
@@ -54,7 +55,7 @@ class Backup {
         .pickFiles(type: FileType.any, withData: true, allowMultiple: false);
     if (res == null || res.files.isEmpty) return null;
     final bytes = res.files.single.bytes;
-    if (bytes == null) throw const FormatException('File tidak dapat dibaca.');
+    if (bytes == null) throw const FormatException('bk_unreadable');
     return parse(utf8.decode(bytes, allowMalformed: true));
   }
 
@@ -64,14 +65,14 @@ class Backup {
     try {
       d = jsonDecode(clean);
     } catch (_) {
-      throw const FormatException('File bukan JSON yang valid.');
+      throw const FormatException('bk_not_json');
     }
     if (d is! Map ||
-        d['app'] != 'キロクマップ' ||
+        d['app'] != 'SHIZAI MANAGER' ||
         d['products'] is! List ||
         d['materials'] is! List ||
         d['product_materials'] is! List) {
-      throw const FormatException('File bukan backup キロクマップ.');
+      throw const FormatException('bk_invalid');
     }
     return BackupInfo(d, (d['products'] as List).length,
         (d['materials'] as List).length, '${d['exported_at'] ?? '-'}');

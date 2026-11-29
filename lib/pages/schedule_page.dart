@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../db.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
-
-const _dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-const _dayLong = [
-  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
-];
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-];
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _mondayOf(DateTime d) =>
@@ -22,9 +15,6 @@ DateTime _parse(String k) {
   final p = k.split('-');
   return DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]));
 }
-
-String _fmt(DateTime d) =>
-    '${_dayLong[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]} ${d.year}';
 
 /// Catatan pekerjaan mingguan: rencana dan realisasi per hari.
 class SchedulePage extends StatefulWidget {
@@ -89,7 +79,7 @@ class _SchedulePageState extends State<SchedulePage> {
         task: task, date: task == null ? _selected : _parse(s(task['task_date'])));
     if (saved) {
       await _load();
-      if (mounted) toast(context, 'Pekerjaan disimpan');
+      if (mounted) toast(context, tr('saved'));
     }
   }
 
@@ -99,29 +89,29 @@ class _SchedulePageState extends State<SchedulePage> {
       initialDate: DateTime(_selected.year, _selected.month, _selected.day + 1),
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
-      helpText: 'Salin ke tanggal',
+      helpText: tr('copy_to_date'),
     );
     if (d == null) return;
     await AppDb.I.copyTask(toInt(t['id']), _key(d));
     await _load();
-    if (mounted) toast(context, 'Disalin ke ${_fmt(d)}');
+    if (mounted) toast(context, tr('copied_to', [fmtDate(d)]));
   }
 
   Future<void> _delete(Rec t) async {
     final ok = await confirm(context,
-        title: 'Hapus pekerjaan?',
-        message: '"${s(t['title'])}" akan dihapus.',
-        ok: 'Hapus',
+        title: tr('delete_task'),
+        message: tr('delete_task_msg', [s(t['title'])]),
+        ok: tr('delete'),
         danger: true);
     if (!ok) return;
     await AppDb.I.deleteTask(toInt(t['id']));
     await _load();
-    if (mounted) toast(context, 'Pekerjaan dihapus');
+    if (mounted) toast(context, tr('deleted'));
   }
 
   String _labelOf(Rec t) {
     final pn = s(t['p_name']);
-    if (pn.isNotEmpty) return '$pn — ${s(t['sp_name'])}';
+    if (pn.isNotEmpty) return pn;
     return s(t['label']);
   }
 
@@ -138,42 +128,44 @@ class _SchedulePageState extends State<SchedulePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Jadwal'),
+        title: Text(tr('tab_schedule')),
         actions: [
           IconButton(
-              tooltip: 'Hari ini',
+              tooltip: tr('today'),
               icon: const Icon(Icons.today_outlined),
               onPressed: _goToday),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrEdit(),
-        tooltip: 'Tambah pekerjaan',
+        tooltip: tr('add_task'),
         child: const Icon(Icons.add),
       ),
       body: Column(children: [
         Container(
-          color: Colors.white,
+          color: C.card,
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
           child: Column(children: [
             Row(children: [
               IconButton(
-                  tooltip: 'Minggu lalu',
+                  tooltip: tr('prev_week'),
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () => _shiftWeek(-1)),
               Expanded(
                 child: Column(children: [
-                  Text(
-                      '${_week.day} ${_months[_week.month - 1]} – ${end.day} ${_months[end.month - 1]} ${end.year}',
-                      style: const TextStyle(
+                  Text(fmtRange(_week, end),
+                      style: TextStyle(
                           fontWeight: FontWeight.w700, color: C.text, fontSize: 15)),
                   const SizedBox(height: 2),
-                  Text(total == 0 ? 'Belum ada pekerjaan' : '$done dari $total selesai minggu ini',
-                      style: const TextStyle(color: C.text2, fontSize: 12)),
+                  Text(
+                      total == 0
+                          ? tr('no_tasks')
+                          : tr('week_progress', ['$done', '$total']),
+                      style: TextStyle(color: C.text2, fontSize: 12)),
                 ]),
               ),
               IconButton(
-                  tooltip: 'Minggu depan',
+                  tooltip: tr('next_week'),
                   icon: const Icon(Icons.chevron_right),
                   onPressed: () => _shiftWeek(1)),
             ]),
@@ -199,18 +191,17 @@ class _SchedulePageState extends State<SchedulePage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Row(children: [
             Expanded(
-              child: Text(_fmt(_selected),
-                  style: const TextStyle(
+              child: Text(fmtDate(_selected),
+                  style: TextStyle(
                       fontWeight: FontWeight.w700, color: C.text, fontSize: 16)),
             ),
-            if (_tasks.isNotEmpty) Tag('$dayDone/${_tasks.length} selesai'),
+            if (_tasks.isNotEmpty) Tag(tr('day_progress', ['$dayDone', '${_tasks.length}'])),
           ]),
         ),
         Expanded(
           child: _tasks.isEmpty
-              ? const EmptyState(Icons.event_note_outlined, 'Belum ada pekerjaan',
-                  subtitle:
-                      'Ketuk + untuk mencatat pekerjaan hari ini, misalnya olah bahan, ajitsuke, atau pengemasan.')
+              ? EmptyState(Icons.event_note_outlined, tr('no_tasks'),
+                  subtitle: tr('no_tasks_hint'))
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   itemCount: _tasks.length,
@@ -242,7 +233,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 color: isToday && !sel ? C.steel : Colors.transparent, width: 1.5),
           ),
           child: Column(children: [
-            Text(_dayNames[d.weekday - 1],
+            Text(tr('wd${d.weekday}'),
                 style: TextStyle(
                     fontSize: 12, color: sel ? Colors.white : C.text2)),
             const SizedBox(height: 4),
@@ -301,7 +292,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(label,
-                      style: const TextStyle(color: C.text2, fontSize: 13)),
+                      style: TextStyle(color: C.text2, fontSize: 13)),
                 ),
               if (qty.isNotEmpty || note.isNotEmpty)
                 Padding(
@@ -310,7 +301,7 @@ class _SchedulePageState extends State<SchedulePage> {
                     if (qty.isNotEmpty) Tag(qty, icon: Icons.scale_outlined),
                     if (note.isNotEmpty)
                       Text(note,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: C.text2,
                               fontSize: 13,
                               fontStyle: FontStyle.italic)),
@@ -320,7 +311,7 @@ class _SchedulePageState extends State<SchedulePage> {
           ),
         ),
         PopupMenuButton<String>(
-          color: Colors.white,
+          color: C.card,
           surfaceTintColor: Colors.transparent,
           onSelected: (v) {
             if (v == 'edit') {
@@ -331,12 +322,12 @@ class _SchedulePageState extends State<SchedulePage> {
               _delete(t);
             }
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit / pindah hari')),
-            PopupMenuItem(value: 'copy', child: Text('Salin ke hari lain')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'edit', child: Text(tr('edit'))),
+            PopupMenuItem(value: 'copy', child: Text(tr('copy_to_day'))),
             PopupMenuItem(
                 value: 'delete',
-                child: Text('Hapus', style: TextStyle(color: C.danger))),
+                child: Text(tr('delete'), style: TextStyle(color: C.danger))),
           ],
         ),
       ]),
@@ -346,14 +337,7 @@ class _SchedulePageState extends State<SchedulePage> {
 
 // ------------------------------------------------------------ form pekerjaan
 
-const _quickTitles = [
-  'Sabaku',
-  'Mizu arai',
-  'Ajitsuke',
-  'Pemanasan',
-  'Pembakaran',
-  'Pengemasan',
-];
+const _quickKeys = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
 
 Future<bool> showTaskSheet(BuildContext context,
     {Rec? task, required DateTime date}) async {
@@ -362,7 +346,7 @@ Future<bool> showTaskSheet(BuildContext context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: C.card,
     builder: (_) => _TaskSheet(task: task, date: date),
   );
   return r ?? false;
@@ -396,7 +380,7 @@ class _TaskSheetState extends State<_TaskSheet> {
     if (t != null) {
       _subId = t['sub_product_id'] == null ? null : toInt(t['sub_product_id']);
       final pn = s(t['p_name']);
-      _label = pn.isNotEmpty ? '$pn — ${s(t['sp_name'])}' : s(t['label']);
+      _label = pn.isNotEmpty ? pn : s(t['label']);
     }
   }
 
@@ -423,7 +407,7 @@ class _TaskSheetState extends State<_TaskSheet> {
     if (r != null) {
       setState(() {
         _subId = toInt(r['id']);
-        _label = '${s(r['product_name'])} — ${s(r['name'])}';
+        _label = s(r['product_name']);
       });
     }
   }
@@ -451,26 +435,26 @@ class _TaskSheetState extends State<_TaskSheet> {
         child: Form(
           key: _form,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(widget.task == null ? 'Tambah pekerjaan' : 'Edit pekerjaan',
-                style: const TextStyle(
+            Text(widget.task == null ? tr('add_task') : tr('edit_task'),
+                style: TextStyle(
                     fontSize: 18, fontWeight: FontWeight.w700, color: C.text)),
             const SizedBox(height: 14),
             TextFormField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Pekerjaan *'),
+              decoration: InputDecoration(labelText: tr('task')),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Pekerjaan wajib diisi' : null,
+                  (v == null || v.trim().isEmpty) ? tr('task_required') : null,
             ),
             const SizedBox(height: 8),
             Wrap(spacing: 6, children: [
-              for (final q in _quickTitles)
+              for (final k in _quickKeys)
                 ActionChip(
-                  label: Text(q),
+                  label: Text(tr(k)),
                   visualDensity: VisualDensity.compact,
                   backgroundColor: C.soft,
                   side: BorderSide.none,
-                  onPressed: () => setState(() => _title.text = q),
+                  onPressed: () => setState(() => _title.text = tr(k)),
                 ),
             ]),
             const SizedBox(height: 12),
@@ -479,7 +463,7 @@ class _TaskSheetState extends State<_TaskSheet> {
               onTap: _pickProduct,
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: 'Produk / sub produk (opsional)',
+                  labelText: tr('product_optional'),
                   suffixIcon: _subId == null
                       ? const Icon(Icons.arrow_drop_down)
                       : IconButton(
@@ -489,7 +473,7 @@ class _TaskSheetState extends State<_TaskSheet> {
                             _label = '';
                           })),
                 ),
-                child: Text(_label.isEmpty ? 'Pilih' : _label,
+                child: Text(_label.isEmpty ? tr('choose') : _label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: _label.isEmpty ? C.text2 : C.text)),
@@ -498,18 +482,18 @@ class _TaskSheetState extends State<_TaskSheet> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _qty,
-              decoration: const InputDecoration(
-                  labelText: 'Jumlah / target (opsional)', hintText: 'mis. 50 kg'),
+              decoration: InputDecoration(
+                  labelText: tr('target_optional'), hintText: tr('target_hint')),
             ),
             const SizedBox(height: 12),
             InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: _pickDate,
               child: InputDecorator(
-                decoration: const InputDecoration(
-                    labelText: 'Tanggal',
-                    suffixIcon: Icon(Icons.calendar_month_outlined)),
-                child: Text(_fmt(_date)),
+                decoration: InputDecoration(
+                    labelText: tr('date'),
+                    suffixIcon: const Icon(Icons.calendar_month_outlined)),
+                child: Text(fmtDate(_date)),
               ),
             ),
             const SizedBox(height: 12),
@@ -517,10 +501,10 @@ class _TaskSheetState extends State<_TaskSheet> {
               controller: _note,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Catatan (opsional)'),
+              decoration: InputDecoration(labelText: tr('note_optional')),
             ),
             const SizedBox(height: 18),
-            FilledButton(onPressed: _save, child: const Text('Simpan')),
+            FilledButton(onPressed: _save, child: Text(tr('save'))),
           ]),
         ),
       ),
@@ -551,26 +535,26 @@ class _SubPickerDialogState extends State<_SubPickerDialog> {
   }
 
   Future<void> _run() async {
-    final r = await AppDb.I.pickSubProducts(_q.text);
+    final r = await AppDb.I.pickProducts(_q.text);
     if (mounted) setState(() => _rows = r);
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: C.card,
       surfaceTintColor: Colors.transparent,
-      title: const Text('Pilih produk'),
+      title: Text(tr('pick_product')),
       content: SizedBox(
         width: double.maxFinite,
         height: 360,
         child: Column(children: [
-          SearchField(controller: _q, hint: 'Cari', onChanged: (_) => _run()),
+          SearchField(controller: _q, hint: tr('search'), onChanged: (_) => _run()),
           const SizedBox(height: 8),
           Expanded(
             child: _rows.isEmpty
-                ? const Center(
-                    child: Text('Tidak ada sub produk.',
+                ? Center(
+                    child: Text(tr('no_products'),
                         style: TextStyle(color: C.text2)))
                 : ListView.builder(
                     itemCount: _rows.length,
@@ -579,7 +563,6 @@ class _SubPickerDialogState extends State<_SubPickerDialog> {
                       return ListTile(
                         dense: true,
                         title: Text(s(r['product_name'])),
-                        subtitle: Text(s(r['name'])),
                         onTap: () => Navigator.pop(context, r),
                       );
                     },
@@ -589,7 +572,7 @@ class _SubPickerDialogState extends State<_SubPickerDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            onPressed: () => Navigator.pop(context), child: Text(tr('cancel'))),
       ],
     );
   }

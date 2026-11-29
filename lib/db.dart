@@ -45,7 +45,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'shizai_manager.db');
     return openDatabase(
       path,
-      version: 3,
+      version: 4,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -141,6 +141,10 @@ CREATE TABLE product_materials(
 UPDATE product_materials SET sub_product_id =
   (SELECT sp.id FROM sub_products sp WHERE sp.product_id = product_materials.product_id LIMIT 1)''');
         }
+        if (from < 4) {
+          // Sistem sub produk dihapus: tiap sub produk menjadi produk sendiri.
+          await _flattenSubs(d);
+        }
       },
     );
   }
@@ -195,29 +199,28 @@ CREATE TABLE tasks(
 
   // --------------------------------------------------------------- produk
 
-  static const _subCount =
-      '(SELECT COUNT(*) FROM sub_products sp WHERE sp.product_id = p.id) AS sub_count';
+  static const _itemCount =
+      '(SELECT COUNT(*) FROM product_materials pm WHERE pm.product_id = p.id) AS item_count';
 
   Future<List<Rec>> listProducts(String q) async {
     final d = await db;
     final like = '%${q.trim()}%';
     return d.rawQuery('''
-SELECT p.*, $_subCount FROM products p
+SELECT p.*, $_itemCount FROM products p
 WHERE p.name LIKE ?1 OR p.japanese_name LIKE ?1
-   OR EXISTS (SELECT 1 FROM sub_products sp WHERE sp.product_id = p.id AND sp.name LIKE ?1)
 ORDER BY p.name COLLATE NOCASE''', [like]);
   }
 
   Future<List<Rec>> recentAdded() async {
     final d = await db;
     return d.rawQuery(
-        'SELECT p.*, $_subCount FROM products p ORDER BY p.created_at DESC, p.id DESC LIMIT 5');
+        'SELECT p.*, $_itemCount FROM products p ORDER BY p.created_at DESC, p.id DESC LIMIT 5');
   }
 
   Future<List<Rec>> recentOpened() async {
     final d = await db;
     return d.rawQuery('''
-SELECT p.*, $_subCount FROM products p
+SELECT p.*, $_itemCount FROM products p
 WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
   }
 
@@ -251,7 +254,14 @@ WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
     v['photo_path'] = photoPath;
     if (id == null) {
       v['created_at'] = DateTime.now().millisecondsSinceEpoch;
-      return d.insert('products', v);
+      final pid = await d.insert('products', v);
+      await d.insert('sub_products', {
+        'product_id': pid,
+        'name': 'Utama',
+        'sort_order': 0,
+        'created_at': v['created_at'],
+      });
+      return pid;
     }
     await d.update('products', v, where: 'id = ?', whereArgs: [id]);
     return id;
@@ -269,7 +279,92 @@ WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
     final r = await d.query('products',
         columns: ['photo_path'], where: 'id = ?', whereArgs: [id]);
     await d.delete('products', where: 'id = ?', whereArgs: [id]);
-    return r.isEmpty ? null : r.first['photo_path'] as String?;
+    final path = r.isEmpty ? null : r.first['photo_path'] as String?;
+    if (path != null && await photoShared(path, id)) return null;
+    return path;
+  }
+
+  /// True jika foto yang sama masih dipakai produk lain.
+  Future<bool> photoShared(String path, int exceptId) async {
+    final d = await db;
+    final n = Sqflite.firstIntValue(await d.rawQuery(
+            'SELECT COUNT(*) FROM products WHERE photo_path = ? AND id <> ?',
+            [path, exceptId])) ??
+        0;
+    return n > 0;
+  }
+
+  /// Id sub produk tersembunyi milik produk (dibuat bila belum ada).
+  Future<int> subOf(int productId) async {
+    final d = await db;
+    final r = await d.query('sub_products',
+        columns: ['id'],
+        where: 'product_id = ?',
+        whereArgs: [productId],
+        orderBy: 'sort_order, id',
+        limit: 1);
+    if (r.isNotEmpty) return toInt(r.first['id']);
+    return d.insert('sub_products', {
+      'product_id': productId,
+      'name': 'Utama',
+      'sort_order': 0,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// Menyimpan produk beserta daftar bahannya sekaligus.
+  Future<int> saveProductFull(Rec data,
+      {int? id, String? photoPath, required List<ItemDraft> items}) async {
+    final pid = await saveProduct(data, id: id, photoPath: photoPath);
+    final sid = await subOf(pid);
+    await saveSubProduct(id: sid, productId: pid, name: 'Utama', items: items);
+    return pid;
+  }
+
+  /// Satu produk = satu sub produk. Produk dengan beberapa sub produk dipecah:
+  /// tiap sub produk menjadi produk sendiri bernama "Produk Sub".
+  Future<void> _flattenSubs(DatabaseExecutor d) async {
+    final prods = await d.query('products');
+    for (final pr in prods) {
+      final pid = toInt(pr['id']);
+      final subs = await d.query('sub_products',
+          where: 'product_id = ?', whereArgs: [pid], orderBy: 'sort_order, id');
+      if (subs.isEmpty) {
+        await d.insert('sub_products', {
+          'product_id': pid,
+          'name': 'Utama',
+          'sort_order': 0,
+          'created_at': DateTime.now().millisecondsSinceEpoch,
+        });
+        continue;
+      }
+      if (subs.length == 1) continue;
+      for (var i = 0; i < subs.length; i++) {
+        final sp = subs[i];
+        final sn = s(sp['name']).trim();
+        final label = (sn.isEmpty || sn.toLowerCase() == 'utama')
+            ? s(pr['name'])
+            : '${s(pr['name'])} $sn';
+        if (i == 0) {
+          await d.update('products', {'name': label},
+              where: 'id = ?', whereArgs: [pid]);
+        } else {
+          final nid = await d.insert('products', {
+            'name': label,
+            'code': s(pr['code']),
+            'japanese_name': s(pr['japanese_name']),
+            'category': s(pr['category']),
+            'description': s(pr['description']),
+            'photo_path': pr['photo_path'],
+            'created_at': pr['created_at'] ?? DateTime.now().millisecondsSinceEpoch,
+          });
+          await d.update('sub_products', {'product_id': nid},
+              where: 'id = ?', whereArgs: [sp['id']]);
+          await d.update('product_materials', {'product_id': nid},
+              where: 'sub_product_id = ?', whereArgs: [sp['id']]);
+        }
+      }
+    }
   }
 
   Future<int> _cloneSub(DatabaseExecutor txn, int subId, int productId,
@@ -289,13 +384,13 @@ FROM product_materials WHERE sub_product_id = ?''', [productId, nid, subId]);
   }
 
   /// Menyalin produk beserta seluruh sub produk dan bahannya. Foto tidak disalin di sini.
-  Future<int> copyProduct(int id) async {
+  Future<int> copyProduct(int id, {String suffix = 'copy'}) async {
     final d = await db;
     return d.transaction<int>((txn) async {
       final r =
           (await txn.query('products', where: 'id = ?', whereArgs: [id])).first;
       final newId = await txn.insert('products', {
-        'name': '${s(r['name'])} (salinan)',
+        'name': '${s(r['name'])} ($suffix)',
         'code': s(r['code']),
         'japanese_name': s(r['japanese_name']),
         'category': s(r['category']),
@@ -312,23 +407,7 @@ FROM product_materials WHERE sub_product_id = ?''', [productId, nid, subId]);
     });
   }
 
-  // ------------------------------------------------------------ sub produk
-
-  Future<List<Rec>> listSubProducts(int productId) async {
-    final d = await db;
-    return d.rawQuery('''
-SELECT sp.*, (SELECT COUNT(*) FROM product_materials pm WHERE pm.sub_product_id = sp.id) AS item_count
-FROM sub_products sp WHERE sp.product_id = ? ORDER BY sp.sort_order, sp.id''',
-        [productId]);
-  }
-
-  Future<Rec?> getSubProduct(int id) async {
-    final d = await db;
-    final r = await d.rawQuery('''
-SELECT sp.*, p.name AS product_name FROM sub_products sp
-JOIN products p ON p.id = sp.product_id WHERE sp.id = ?''', [id]);
-    return r.isEmpty ? null : r.first;
-  }
+  // ------------------------------------------------------- bahan produk
 
   Future<List<Rec>> getItems(int subId) async {
     final d = await db;
@@ -383,25 +462,6 @@ WHERE pm.sub_product_id = ? ORDER BY pm.sort_order, pm.id''', [subId]);
     });
   }
 
-  Future<void> deleteSubProduct(int id) async {
-    final d = await db;
-    await d.delete('sub_products', where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<int> copySubProduct(int id) async {
-    final d = await db;
-    return d.transaction<int>((txn) async {
-      final r = (await txn.query('sub_products', where: 'id = ?', whereArgs: [id]))
-          .first;
-      final pid = toInt(r['product_id']);
-      final next = Sqflite.firstIntValue(await txn.rawQuery(
-              'SELECT COALESCE(MAX(sort_order), -1) + 1 FROM sub_products WHERE product_id = ?',
-              [pid])) ??
-          0;
-      return _cloneSub(txn, id, pid, '${s(r['name'])} (salinan)', next);
-    });
-  }
-
   // ----------------------------------------------------------------- bahan
 
   /// Nama bahan disamakan tanpa melihat besar-kecil huruf, sehingga penulisan seragam.
@@ -450,7 +510,7 @@ FROM materials m WHERE m.name LIKE ?1 ORDER BY m.name COLLATE NOCASE''', [like])
     final dup = await d.query('materials',
         where: 'LOWER(name) = LOWER(?) AND id <> ?',
         whereArgs: [name.trim(), id ?? -1]);
-    if (dup.isNotEmpty) return 'Bahan dengan nama itu sudah ada.';
+    if (dup.isNotEmpty) return 'err_mat_dup';
     if (id == null) {
       await d.insert('materials', {'name': name.trim(), 'category_id': 1});
     } else {
@@ -466,7 +526,7 @@ FROM materials m WHERE m.name LIKE ?1 ORDER BY m.name COLLATE NOCASE''', [like])
             'SELECT COUNT(DISTINCT product_id) FROM product_materials WHERE material_id = ?',
             [id])) ??
         0;
-    if (n > 0) return 'Bahan masih dipakai oleh $n produk.';
+    if (n > 0) return 'err_mat_used:$n';
     await d.delete('materials', where: 'id = ?', whereArgs: [id]);
     return null;
   }
@@ -494,17 +554,7 @@ ORDER BY p.name COLLATE NOCASE, sp.name COLLATE NOCASE''', [m['id']]);
     return out;
   }
 
-  Future<List<Rec>> searchSubProducts(String q) async {
-    final d = await db;
-    final like = '%${q.trim()}%';
-    return d.rawQuery('''
-SELECT sp.*, p.name AS product_name FROM sub_products sp
-JOIN products p ON p.id = sp.product_id
-WHERE sp.name LIKE ? ORDER BY p.name COLLATE NOCASE, sp.name COLLATE NOCASE LIMIT 50''',
-        [like]);
-  }
-
-  /// Saran untuk kolom Cari di Home: bahan, produk, dan sub produk.
+  /// Saran untuk kolom Cari di Home: bahan dan produk.
   Future<List<String>> suggestSearch(String q) async {
     final d = await db;
     final t = q.trim();
@@ -512,8 +562,7 @@ WHERE sp.name LIKE ? ORDER BY p.name COLLATE NOCASE, sp.name COLLATE NOCASE LIMI
     final r = await d.rawQuery('''
 SELECT DISTINCT name FROM (
   SELECT name FROM materials UNION ALL
-  SELECT name FROM products UNION ALL
-  SELECT name FROM sub_products
+  SELECT name FROM products
 ) WHERE name LIKE ? LIMIT 40''', ['%$t%']);
     final names = r.map((e) => s(e['name'])).toList();
     final low = t.toLowerCase();
@@ -525,15 +574,15 @@ SELECT DISTINCT name FROM (
     return names.take(8).toList();
   }
 
-  /// Daftar sub produk untuk dipilih di Jadwal.
-  Future<List<Rec>> pickSubProducts(String q) async {
+  /// Daftar produk untuk dipilih di Jadwal. 'id' = id sub produk tersembunyi.
+  Future<List<Rec>> pickProducts(String q) async {
     final d = await db;
     final like = '%${q.trim()}%';
     return d.rawQuery('''
-SELECT sp.id, sp.name, p.name AS product_name FROM sub_products sp
+SELECT sp.id AS id, p.name AS product_name FROM sub_products sp
 JOIN products p ON p.id = sp.product_id
-WHERE p.name LIKE ?1 OR sp.name LIKE ?1
-ORDER BY p.name COLLATE NOCASE, sp.name COLLATE NOCASE LIMIT 60''', [like]);
+WHERE p.name LIKE ?1 OR p.japanese_name LIKE ?1
+ORDER BY p.name COLLATE NOCASE LIMIT 60''', [like]);
   }
 
   // --------------------------------------------------------------- jadwal
@@ -636,7 +685,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
 
   /// replace = true  -> hapus data lama lalu isi dari backup (satu transaksi).
   /// replace = false -> gabungkan: data lama tetap, data backup ditambahkan.
-  /// Backup lama (tanpa sub produk) otomatis dibuatkan sub produk "Utama".
+  /// Backup lama/baru dengan beberapa sub produk dipecah menjadi produk terpisah.
   Future<void> importAll(Map data, {required bool replace}) async {
     final d = await db;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -775,6 +824,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
         });
       }
     });
+    await d.transaction((txn) => _flattenSubs(txn));
     await refreshCats();
   }
 }

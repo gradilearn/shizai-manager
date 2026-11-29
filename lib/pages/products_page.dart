@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../db.dart';
 import '../files.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../widgets.dart';
 import 'product_detail_page.dart';
@@ -58,7 +59,7 @@ class _ProductsPageState extends State<ProductsPage> {
   Future<void> _add() async {
     final id = await Navigator.push<int>(
         context, MaterialPageRoute(builder: (_) => const ProductFormPage()));
-    if (id != null && mounted) _openDetail(id); // lanjut menambah sub produk
+    if (id != null && mounted) _openDetail(id);
   }
 
   Future<void> _edit(Rec r) async {
@@ -67,41 +68,40 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _copy(Rec r) async {
-    final newId = await AppDb.I.copyProduct(toInt(r['id']));
+    final newId = await AppDb.I.copyProduct(toInt(r['id']), suffix: tr('copy_suffix'));
     final photo = await copyPhotoFile(r['photo_path'] as String?);
     if (photo != null) await AppDb.I.setPhoto(newId, photo);
     bumpData();
-    if (mounted) toast(context, 'Produk berhasil dicopy');
+    if (mounted) toast(context, tr('product_copied'));
   }
 
   Future<void> _delete(Rec r) async {
     final ok = await confirm(context,
-        title: 'Hapus produk?',
-        message:
-            '"${s(r['name'])}" beserta seluruh sub produk dan bahannya akan dihapus.',
-        ok: 'Hapus',
+        title: tr('delete_product'),
+        message: tr('delete_product_msg', [s(r['name'])]),
+        ok: tr('delete'),
         danger: true);
     if (!ok) return;
     final photo = await AppDb.I.deleteProduct(toInt(r['id']));
     await deleteFileQuiet(photo);
     bumpData();
-    if (mounted) toast(context, 'Produk dihapus');
+    if (mounted) toast(context, tr('product_deleted'));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Produk')),
+      appBar: AppBar(title: Text(tr('tab_products'))),
       floatingActionButton: FloatingActionButton(
         onPressed: _add,
-        tooltip: 'Tambah produk',
+        tooltip: tr('new_product'),
         child: const Icon(Icons.add),
       ),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: SearchField(
-              controller: _search, hint: 'Cari produk', onChanged: _onSearch),
+              controller: _search, hint: tr('search'), onChanged: _onSearch),
         ),
         Expanded(
           child: !_loaded
@@ -109,9 +109,9 @@ class _ProductsPageState extends State<ProductsPage> {
               : _rows.isEmpty
                   ? EmptyState(
                       Icons.inventory_2_outlined,
-                      _search.text.isEmpty ? 'Belum ada produk' : 'Produk tidak ditemukan',
+                      _search.text.isEmpty ? tr('no_products') : tr('not_found'),
                       subtitle: _search.text.isEmpty
-                          ? 'Ketuk tombol + untuk menambahkan produk pertama.'
+                          ? tr('no_products_hint')
                           : null)
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../db.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -55,17 +56,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  String get _greeting {
-    final h = DateTime.now().hour;
-    final t = h < 11
-        ? 'Selamat pagi'
-        : h < 15
-            ? 'Selamat siang'
-            : h < 18
-                ? 'Selamat sore'
-                : 'Selamat malam';
-    return _name.isEmpty ? t : '$t, $_name';
-  }
+  String get _greeting => greeting(_name);
 
   Future<void> _go(String q) async {
     q = q.trim();
@@ -88,9 +79,9 @@ class _HomePageState extends State<HomePage> {
             Icon(icon, color: C.steel),
             const SizedBox(height: 10),
             Text('$value',
-                style: const TextStyle(
-                    fontSize: 28, fontWeight: FontWeight.w800, color: C.navy)),
-            Text(label, style: const TextStyle(color: C.text2, fontSize: 13)),
+                style: TextStyle(
+                    fontSize: 28, fontWeight: FontWeight.w800, color: C.fg)),
+            Text(label, style: TextStyle(color: C.text2, fontSize: 13)),
           ]),
         ),
       );
@@ -102,7 +93,7 @@ class _HomePageState extends State<HomePage> {
           AppCard(
               child: SizedBox(
                   width: double.infinity,
-                  child: Text(empty, style: const TextStyle(color: C.text2))))
+                  child: Text(empty, style: TextStyle(color: C.text2))))
         else
           for (final r in rows)
             Padding(
@@ -119,28 +110,31 @@ class _HomePageState extends State<HomePage> {
         // Header tetap di atas, tidak ikut bergeser saat daftar di-scroll.
         Container(
           width: double.infinity,
-          color: C.navy,
+          color: C.header,
           padding: EdgeInsets.fromLTRB(
               20, MediaQuery.of(context).padding.top + 14, 20, 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset('assets/icon/icon.png', width: 40, height: 40),
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset('assets/icon/icon.png', width: 72, height: 72),
               ),
-
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               const Expanded(
-                child: Text('キロクマップ',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5)),
+                child: FittedBox(
+                  alignment: Alignment.centerLeft,
+                  fit: BoxFit.scaleDown,
+                  child: Text('キロクマップ',
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5)),
+                ),
               ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(_greeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -158,14 +152,14 @@ class _HomePageState extends State<HomePage> {
               fieldViewBuilder: (ctx, c, f, _) => SearchField(
                 controller: c,
                 focusNode: f,
-                hint: 'Cari',
+                hint: tr('search'),
                 onSubmitted: _go,
               ),
               optionsViewBuilder: (ctx, onSel, opts) => Align(
                 alignment: Alignment.topLeft,
                 child: Material(
                   elevation: 4,
-                  color: Colors.white,
+                  color: C.card,
                   borderRadius: BorderRadius.circular(12),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -197,13 +191,12 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _stat(Icons.inventory_2_outlined, 'Produk terdaftar', _products),
+                  _stat(Icons.inventory_2_outlined, tr('stat_products'), _products),
                   const SizedBox(width: 12),
-                  _stat(Icons.layers_outlined, 'Jenis bahan', _materials),
+                  _stat(Icons.layers_outlined, tr('stat_materials'), _materials),
                 ]),
-                _list('Terakhir ditambahkan', _added,
-                    'Belum ada produk. Tambahkan dari tab Produk.'),
-                _list('Terakhir dibuka', _opened, 'Belum ada produk yang dibuka.'),
+                _list(tr('recent_added'), _added, tr('recent_added_empty')),
+                _list(tr('recent_opened'), _opened, tr('recent_opened_empty')),
               ],
             ),
           ),

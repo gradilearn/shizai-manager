@@ -1,14 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'models.dart';
 import 'theme.dart';
 
 /// Notifier global: dinaikkan setiap kali data berubah supaya semua halaman refresh.
 final ValueNotifier<int> dataVersion = ValueNotifier<int>(0);
 void bumpData() => dataVersion.value++;
-
-/// Teks pencarian yang dikirim dari Home ke tab Cari Shizai.
-final ValueNotifier<String> pendingSearch = ValueNotifier<String>('');
 
 void toast(BuildContext context, String msg) {
   ScaffoldMessenger.of(context)
@@ -19,23 +19,22 @@ void toast(BuildContext context, String msg) {
 Future<bool> confirm(BuildContext context,
     {required String title,
     required String message,
-    String ok = 'Ya',
+    String? ok,
     bool danger = false}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
       title: Text(title),
       content: Text(message),
+      actionsOverflowDirection: VerticalDirection.down,
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Batal')),
+            child: Text(tr('cancel'))),
         TextButton(
           onPressed: () => Navigator.pop(c, true),
           style: danger ? TextButton.styleFrom(foregroundColor: C.danger) : null,
-          child: Text(ok),
+          child: Text(ok ?? tr('yes')),
         ),
       ],
     ),
@@ -45,7 +44,10 @@ Future<bool> confirm(BuildContext context,
 
 class AppCard extends StatelessWidget {
   const AppCard(
-      {super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(14)});
+      {super.key,
+      required this.child,
+      this.onTap,
+      this.padding = const EdgeInsets.all(14)});
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsets padding;
@@ -53,10 +55,10 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: C.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: C.border),
+        side: BorderSide(color: C.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
@@ -83,8 +85,8 @@ class Tag extends StatelessWidget {
         Flexible(
           child: Text(text,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w600, color: C.navy)),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w600, color: C.fg)),
         ),
       ]),
     );
@@ -98,7 +100,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
         child: Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 16, fontWeight: FontWeight.w700, color: C.text)),
       );
 }
@@ -116,20 +118,18 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration:
-                  const BoxDecoration(color: C.soft, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: C.soft, shape: BoxShape.circle),
               child: Icon(icon, size: 34, color: C.steel),
             ),
             const SizedBox(height: 16),
             Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w600, color: C.text)),
             if (subtitle != null) ...[
               const SizedBox(height: 6),
               Text(subtitle!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: C.text2)),
+                  textAlign: TextAlign.center, style: TextStyle(color: C.text2)),
             ],
           ]),
         ),
@@ -159,7 +159,7 @@ class SearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: hint,
-          prefixIcon: const Icon(Icons.search, color: C.steel),
+          prefixIcon: Icon(Icons.search, color: C.steel),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, v, __) => v.text.isEmpty
@@ -181,8 +181,6 @@ Widget rowMenu(
         required VoidCallback onCopy,
         required VoidCallback onDelete}) =>
     PopupMenuButton<String>(
-      color: Colors.white,
-      surfaceTintColor: Colors.transparent,
       onSelected: (v) {
         if (v == 'edit') {
           onEdit();
@@ -192,14 +190,44 @@ Widget rowMenu(
           onDelete();
         }
       },
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'edit', child: Text('Edit')),
-        PopupMenuItem(value: 'copy', child: Text('Copy')),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'edit', child: Text(tr('edit'))),
+        PopupMenuItem(value: 'copy', child: Text(tr('copy'))),
         PopupMenuItem(
             value: 'delete',
-            child: Text('Hapus', style: TextStyle(color: C.danger))),
+            child: Text(tr('delete'), style: TextStyle(color: C.danger))),
       ],
     );
+
+/// Foto produk persegi (atau ikon bila belum ada foto).
+class ProductPhoto extends StatelessWidget {
+  const ProductPhoto({super.key, required this.path, required this.size});
+  final String? path;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final has = path != null && path!.isNotEmpty && File(path!).existsSync();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size > 60 ? 16 : 12),
+      child: has
+          ? Image.file(File(path!),
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => _fallback())
+          : _fallback(),
+    );
+  }
+
+  Widget _fallback() => Container(
+        width: size,
+        height: size,
+        color: C.soft,
+        child: Icon(Icons.inventory_2_outlined,
+            color: C.fg, size: size * 0.45),
+      );
+}
 
 /// Kartu produk yang dipakai di Home, Produk, dan hasil pencarian.
 class ProductCard extends StatelessWidget {
@@ -211,26 +239,26 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final jp = s(row['japanese_name']);
     return AppCard(
       onTap: onTap,
       child: Row(children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-              color: C.soft, borderRadius: BorderRadius.circular(12)),
-          child: const Icon(Icons.inventory_2_outlined, color: C.navy),
-        ),
+        ProductPhoto(path: row['photo_path'] as String?, size: 52),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s(row['name']),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w700, color: C.text)),
-            const SizedBox(height: 8),
-            Tag('${toInt(row['sub_count'])} sub produk',
+            if (jp.isNotEmpty)
+              Text(jp,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: C.text2, fontSize: 13)),
+            const SizedBox(height: 6),
+            Tag(tr('n_items', ['${toInt(row['item_count'])}']),
                 icon: Icons.layers_outlined),
           ]),
         ),

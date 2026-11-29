@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../db.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-/// Kelola Master Bahan: daftar semua material yang bisa dipakai ulang.
+/// Daftar semua nama bahan yang pernah dipakai (untuk saran penulisan seragam).
 class MasterPage extends StatefulWidget {
   const MasterPage({super.key});
   @override
@@ -53,48 +54,42 @@ class _MasterPageState extends State<MasterPage> {
 
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, _) => AlertDialog(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          title: Text(m == null ? 'Bahan baru' : 'Edit bahan'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: key,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextFormField(
-                  controller: name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Nama bahan *'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
-                ),
-              ]),
+      builder: (ctx) => AlertDialog(
+        title: Text(m == null ? tr('new_material') : tr('edit_material')),
+        content: SingleChildScrollView(
+          child: Form(
+            key: key,
+            child: TextFormField(
+              controller: name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: tr('material_name')),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? tr('required') : null,
             ),
           ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Batal')),
-            TextButton(
-                onPressed: () {
-                  if (key.currentState!.validate()) Navigator.pop(ctx, true);
-                },
-                child: const Text('Simpan')),
-          ],
         ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tr('cancel'))),
+          TextButton(
+              onPressed: () {
+                if (key.currentState!.validate()) Navigator.pop(ctx, true);
+              },
+              child: Text(tr('save'))),
+        ],
       ),
     );
 
     if (ok == true) {
       final err = await AppDb.I.saveMaterial(
-          id: m == null ? null : toInt(m['id']),
-          name: name.text);
+          id: m == null ? null : toInt(m['id']), name: name.text);
       if (!mounted) return;
       if (err != null) {
-        toast(context, err);
+        toast(context, trErr(err));
       } else {
-        toast(context, 'Shizai berhasil disimpan');
+        toast(context, tr('saved'));
         bumpData();
         _load();
       }
@@ -104,17 +99,17 @@ class _MasterPageState extends State<MasterPage> {
 
   Future<void> _delete(Rec m) async {
     final ok = await confirm(context,
-        title: 'Hapus shizai?',
-        message: '"${s(m['name'])}" akan dihapus dari Master Bahan.',
-        ok: 'Hapus',
+        title: tr('delete_material'),
+        message: tr('delete_material_msg', [s(m['name'])]),
+        ok: tr('delete'),
         danger: true);
     if (!ok) return;
     final err = await AppDb.I.deleteMaterial(toInt(m['id']));
     if (!mounted) return;
     if (err != null) {
-      toast(context, err);
+      toast(context, trErr(err));
     } else {
-      toast(context, 'Shizai dihapus');
+      toast(context, tr('deleted'));
       bumpData();
       _load();
     }
@@ -123,31 +118,30 @@ class _MasterPageState extends State<MasterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Master Bahan')),
+      appBar: AppBar(title: Text(tr('materials'))),
       floatingActionButton: FloatingActionButton(
           onPressed: () => _edit(),
-          tooltip: 'Tambah shizai',
+          tooltip: tr('new_material'),
           child: const Icon(Icons.add)),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: SearchField(
-              controller: _search, hint: 'Cari shizai', onChanged: _onSearch),
+              controller: _search, hint: tr('search'), onChanged: _onSearch),
         ),
         Expanded(
           child: !_loaded
               ? const Center(child: CircularProgressIndicator())
               : _rows.isEmpty
-                  ? const EmptyState(Icons.layers_outlined, 'Master kosong',
-                      subtitle:
-                          'Material akan muncul di sini saat ditambahkan ke produk.')
+                  ? EmptyState(Icons.layers_outlined, tr('materials_empty'),
+                      subtitle: tr('materials_empty_hint'))
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                       itemCount: _rows.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
                         final m = _rows[i];
-                                        return AppCard(
+                        return AppCard(
                           onTap: () => _edit(m),
                           padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
                           child: Row(children: [
@@ -156,18 +150,17 @@ class _MasterPageState extends State<MasterPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(s(m['name']),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontWeight: FontWeight.w700,
-                                            fontSize: 15)),
+                                            fontSize: 15,
+                                            color: C.text)),
                                     const SizedBox(height: 6),
-                                    Wrap(spacing: 6, runSpacing: 6, children: [
-                                      Tag('${toInt(m['used_by'])} produk'),
-                                    ]),
+                                    Tag(tr('n_products', ['${toInt(m['used_by'])}'])),
                                   ]),
                             ),
                             IconButton(
-                              tooltip: 'Hapus',
-                              icon: const Icon(Icons.delete_outline, color: C.danger),
+                              tooltip: tr('delete'),
+                              icon: Icon(Icons.delete_outline, color: C.danger),
                               onPressed: () => _delete(m),
                             ),
                           ]),

@@ -1,17 +1,15 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../db.dart';
 import '../files.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'product_form_page.dart';
-import 'sub_product_detail_page.dart';
-import 'sub_product_form_page.dart';
 
-/// Detail produk: informasi produk dan daftar sub produk (mis. rasa).
+/// Detail produk: foto dan nama berdampingan, lalu bahan per bagian dan catatan.
 class ProductDetailPage extends StatefulWidget {
   const ProductDetailPage({super.key, required this.id});
   final int id;
@@ -21,7 +19,7 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
   Rec? _p;
-  List<Rec> _subs = [];
+  List<Rec> _items = [];
   bool _loaded = false;
 
   @override
@@ -29,201 +27,199 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     super.initState();
     AppDb.I.touchProduct(widget.id).then((_) => bumpData());
     dataVersion.addListener(_load);
+    catsNotifier.addListener(_refresh);
     _load();
   }
 
   @override
   void dispose() {
     dataVersion.removeListener(_load);
+    catsNotifier.removeListener(_refresh);
     super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
     final pr = await AppDb.I.getProduct(widget.id);
-    final subs = await AppDb.I.listSubProducts(widget.id);
     if (!mounted) return;
     if (pr == null) {
       Navigator.pop(context);
       return;
     }
+    final items = await AppDb.I.getItems(await AppDb.I.subOf(widget.id));
+    if (!mounted) return;
     setState(() {
       _p = pr;
-      _subs = subs;
+      _items = items;
       _loaded = true;
     });
   }
 
-  Future<void> _deleteProduct() async {
+  List<Rec> _of(int catId) =>
+      _items.where((e) => toInt(e['category_id']) == catId).toList();
+
+  String _shareText() {
+    final b = StringBuffer(s(_p!['name']));
+    final jp = s(_p!['japanese_name']);
+    if (jp.isNotEmpty) b.write(' ($jp)');
+    b.writeln();
+    for (final c in cats) {
+      final list = _of(c.id);
+      if (list.isEmpty) continue;
+      b.writeln('\n${c.name}');
+      for (final it in list) {
+        final d = ItemDraft.fromRow(it);
+        b.writeln('- ${d.name} — ${d.qtyText}');
+      }
+    }
+    final note = s(_p!['description']);
+    if (note.isNotEmpty) b.writeln('\n$note');
+    return b.toString().trim();
+  }
+
+  Future<void> _delete() async {
     final ok = await confirm(context,
-        title: 'Hapus produk?',
-        message:
-            '"${s(_p!['name'])}" beserta seluruh sub produk dan bahannya akan dihapus.',
-        ok: 'Hapus',
+        title: tr('delete_product'),
+        message: tr('delete_product_msg', [s(_p!['name'])]),
+        ok: tr('delete'),
         danger: true);
     if (!ok) return;
     final photo = await AppDb.I.deleteProduct(widget.id);
     await deleteFileQuiet(photo);
     bumpData();
     if (mounted) {
-      toast(context, 'Produk dihapus');
+      toast(context, tr('product_deleted'));
       Navigator.pop(context);
     }
   }
-
-  Future<void> _addSub() async {
-    final id = await Navigator.push<int>(
-        context,
-        MaterialPageRoute(
-            builder: (_) => SubProductFormPage(productId: widget.id)));
-    if (id != null && mounted) _openSub(id);
-  }
-
-  void _openSub(int id) {
-    Navigator.push(context,
-        MaterialPageRoute(builder: (_) => SubProductDetailPage(id: id)));
-  }
-
-  void _editSub(Rec r) {
-    Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (_) =>
-                SubProductFormPage(productId: widget.id, subId: toInt(r['id']))));
-  }
-
-  Future<void> _copySub(Rec r) async {
-    await AppDb.I.copySubProduct(toInt(r['id']));
-    bumpData();
-    if (mounted) toast(context, 'Sub produk berhasil dicopy');
-  }
-
-  Future<void> _deleteSub(Rec r) async {
-    final ok = await confirm(context,
-        title: 'Hapus sub produk?',
-        message: '"${s(r['name'])}" beserta daftar bahannya akan dihapus.',
-        ok: 'Hapus',
-        danger: true);
-    if (!ok) return;
-    await AppDb.I.deleteSubProduct(toInt(r['id']));
-    bumpData();
-    if (mounted) toast(context, 'Sub produk dihapus');
-  }
-
-  Widget _info(String label, String v) => v.isEmpty
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-                width: 96,
-                child: Text(label,
-                    style: const TextStyle(color: C.text2, fontSize: 13))),
-            Expanded(child: Text(v, style: const TextStyle(color: C.text))),
-          ]),
-        );
 
   @override
   Widget build(BuildContext context) {
     final pr = _p;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detail Produk'),
+        title: Text(tr('product_detail')),
         actions: [
           if (_loaded) ...[
             IconButton(
-                tooltip: 'Edit produk',
+                tooltip: tr('share'),
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () =>
+                    Share.share(_shareText(), subject: s(pr!['name']))),
+            IconButton(
+                tooltip: tr('edit'),
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                         builder: (_) => ProductFormPage(productId: widget.id)))),
             IconButton(
-                tooltip: 'Hapus produk',
+                tooltip: tr('delete'),
                 icon: const Icon(Icons.delete_outline),
-                onPressed: _deleteProduct),
+                onPressed: _delete),
           ],
         ],
       ),
-      floatingActionButton: _loaded
-          ? FloatingActionButton.extended(
-              onPressed: _addSub,
-              icon: const Icon(Icons.add),
-              label: const Text('Sub produk'),
-            )
-          : null,
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 AppCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (pr!['photo_path'] != null &&
-                        File(s(pr['photo_path'])).existsSync())
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.file(File(s(pr['photo_path'])),
-                              height: 160, width: double.infinity, fit: BoxFit.cover),
-                        ),
-                      ),
-                    Text(s(pr['name']),
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800, color: C.text)),
-                    _info('Nama Jepang', s(pr['japanese_name'])),
-                    _info('Deskripsi', s(pr['description'])),
+                  padding: const EdgeInsets.all(16),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    ProductPhoto(path: pr!['photo_path'] as String?, size: 104),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s(pr['name']),
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w800,
+                                    color: C.text)),
+                            if (s(pr['japanese_name']).isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(s(pr['japanese_name']),
+                                    style: TextStyle(color: C.text2, fontSize: 14)),
+                              ),
+                          ]),
+                    ),
                   ]),
                 ),
-                SectionTitle('Sub produk (${_subs.length})'),
-                if (_subs.isEmpty)
-                  const AppCard(
+                const SizedBox(height: 14),
+                for (final c in cats) _section(c),
+                if (s(pr['description']).isNotEmpty) ...[
+                  SectionTitle(tr('note')),
+                  AppCard(
                     child: SizedBox(
                       width: double.infinity,
-                      child: Text(
-                          'Belum ada sub produk. Ketuk tombol "Sub produk" untuk menambahkan, misalnya tiap rasa.',
-                          style: TextStyle(color: C.text2)),
+                      child: Text(s(pr['description']),
+                          style: TextStyle(color: C.text, height: 1.4)),
                     ),
                   ),
-                for (final sp in _subs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: AppCard(
-                      onTap: () => _openSub(toInt(sp['id'])),
-                      child: Row(children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                              color: C.soft, borderRadius: BorderRadius.circular(12)),
-                          child: const Icon(Icons.layers_outlined, color: C.navy),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(s(sp['name']),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: C.text)),
-                                const SizedBox(height: 6),
-                                Tag('${toInt(sp['item_count'])} bahan'),
-                              ]),
-                        ),
-                        rowMenu(
-                          onEdit: () => _editSub(sp),
-                          onCopy: () => _copySub(sp),
-                          onDelete: () => _deleteSub(sp),
-                        ),
-                      ]),
-                    ),
-                  ),
+                ],
               ],
             ),
+    );
+  }
+
+  Widget _section(CatInfo c) {
+    final list = _of(c.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: C.card,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: C.border)),
+        clipBehavior: Clip.antiAlias,
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: PageStorageKey('sec_${c.id}'),
+            initiallyExpanded: list.isNotEmpty,
+            leading: Icon(c.icon, color: C.fg),
+            title: Text(c.name,
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, fontSize: 15, color: C.text)),
+            trailing: Tag('${list.length}'),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (list.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(tr('no_items'), style: TextStyle(color: C.text2)),
+                ),
+              for (final r in list) _itemRow(ItemDraft.fromRow(r)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _itemRow(ItemDraft d) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: C.border))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Text(d.name,
+              style: TextStyle(fontWeight: FontWeight.w600, color: C.text)),
+        ),
+        const SizedBox(width: 12),
+        Text(d.qtyText,
+            style: TextStyle(fontWeight: FontWeight.w700, color: C.fg)),
+      ]),
     );
   }
 }
