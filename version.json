@@ -1,6 +1,6 @@
 {
-    "build":  10,
-    "version":  "1.5.0",
-    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.5.0/app-release.apk",
-    "notes":  "Bahasa, tema gelap, tanpa sub produk"
+    "build":  11,
+    "version":  "1.6.0",
+    "apk_url":  "https://github.com/gradilearn/shizai-manager/releases/download/v1.6.0/app-release.apk",
+    "notes":  "List tambahan, Enter, angka"
 }
