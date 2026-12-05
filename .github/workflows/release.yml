@@ -62,7 +62,8 @@ jobs:
             exit 1
           fi
           mkdir -p ~/.android
-          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          echo "$KEYSTORE_B64" | tr -d "[:space:]" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android >/dev/null || { echo "::error::Isi secret bukan keystore valid"; exit 1; }
 
       - run: flutter pub get
       - run: flutter build apk --release
