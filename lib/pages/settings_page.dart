@@ -8,7 +8,6 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../updater.dart';
 import '../widgets.dart';
-import 'master_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -214,10 +213,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 _pickLang),
             _tile(Icons.dark_mode_outlined, tr('theme'),
                 tr('theme_${themeModeNotifier.value}'), _pickTheme),
-            _tile(Icons.layers_outlined, tr('materials'), tr('materials_sub'), () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const MasterPage()));
-            }),
             SectionTitle(tr('backup')),
             _tile(Icons.save_alt, tr('export'), tr('export_sub'), _export),
             _tile(Icons.ios_share, tr('share_backup'), tr('share_backup_sub'), _share),

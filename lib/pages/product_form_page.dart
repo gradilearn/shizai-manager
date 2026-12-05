@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -26,7 +27,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final _name = TextEditingController();
   final _jp = TextEditingController();
   final _desc = TextEditingController();
-  final Map<int, List<ItemDraft>> _rows = {1: [], 2: []};
+  final Map<int, List<ItemDraft>> _rows = {};
+  final Map<ItemDraft, FocusNode> _nameNodes = {};
+  final Map<ItemDraft, FocusNode> _amountNodes = {};
   String? _photo;
   String? _oldPhoto;
   ItemDraft? _focusItem;
@@ -47,10 +50,23 @@ class _ProductFormPageState extends State<ProductFormPage> {
     for (final c in [_name, _jp, _desc]) {
       c.dispose();
     }
+    for (final n in [..._nameNodes.values, ..._amountNodes.values]) {
+      n.dispose();
+    }
     super.dispose();
   }
 
+  FocusNode _node(Map<ItemDraft, FocusNode> m, ItemDraft d) =>
+      m.putIfAbsent(d, FocusNode.new);
+
+  List<ItemDraft> _listOf(int catId) =>
+      _rows.putIfAbsent(catId, () => [ItemDraft(categoryId: catId)]);
+
   Future<void> _init() async {
+    await AppDb.I.refreshCats();
+    for (final c in cats) {
+      _rows[c.id] = [];
+    }
     if (_isEdit) {
       final pr = await AppDb.I.getProduct(widget.productId!);
       if (pr != null) {
@@ -64,12 +80,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
       for (final r in await AppDb.I.getItems(sid)) {
         final d = ItemDraft.fromRow(r);
         d.categoryId = normCat(d.categoryId);
+        _listOf(d.categoryId);
+        if (_rows[d.categoryId]!.length == 1 &&
+            _rows[d.categoryId]!.first.name.isEmpty &&
+            _rows[d.categoryId]!.first.qty == 0) {
+          _rows[d.categoryId]!.clear();
+        }
         _rows[d.categoryId]!.add(d);
       }
     }
     // Setiap bagian minimal punya satu baris kosong siap diisi.
-    for (final id in [1, 2]) {
-      if (_rows[id]!.isEmpty) _rows[id]!.add(ItemDraft(categoryId: id));
+    for (final c in cats) {
+      if (_rows[c.id]!.isEmpty) _rows[c.id]!.add(ItemDraft(categoryId: c.id));
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -95,7 +117,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   void _addRow(int catId) {
     final it = ItemDraft(categoryId: catId);
     setState(() {
-      _rows[catId]!.add(it);
+      _listOf(catId).add(it);
       _focusItem = it;
       _dirty = true;
     });
@@ -103,11 +125,68 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   void _removeRow(int catId, ItemDraft it) {
     setState(() {
-      final list = _rows[catId]!;
+      final list = _listOf(catId);
       list.remove(it);
       if (list.isEmpty) list.add(ItemDraft(categoryId: catId));
       _dirty = true;
     });
+  }
+
+  /// Enter di kolom jumlah: pindah ke bahan di bawahnya, atau tambah baris baru.
+  void _next(int catId, ItemDraft it) {
+    final list = _listOf(catId);
+    final i = list.indexOf(it);
+    if (i >= 0 && i + 1 < list.length) {
+      _node(_nameNodes, list[i + 1]).requestFocus();
+    } else if (it.name.trim().isNotEmpty) {
+      _addRow(catId);
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  Future<void> _addSection() async {
+    final ctrl = TextEditingController();
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('add_section')),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(hintText: tr('section_hint')),
+          onSubmitted: (x) => Navigator.pop(ctx, x.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child: Text(tr('add'))),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (v == null || v.isEmpty) return;
+    final id = await AppDb.I.addCat(v);
+    if (mounted) setState(() => _dirty = true);
+    _listOf(id);
+  }
+
+  Future<void> _deleteSection(CatInfo c) async {
+    final ok = await confirm(context,
+        title: tr('delete_section'),
+        message: tr('delete_section_msg', [c.name]),
+        ok: tr('delete'),
+        danger: true);
+    if (!ok) return;
+    final err = await AppDb.I.deleteCat(c.id);
+    if (!mounted) return;
+    if (err != null) {
+      toast(context, trErr(err));
+    } else {
+      setState(() => _rows.remove(c.id));
+    }
   }
 
   Future<void> _renameCat(CatInfo c) async {
@@ -230,7 +309,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   }
 
   Widget _categoryCard(CatInfo c) {
-    final list = _rows[c.id] ?? <ItemDraft>[];
+    final list = _listOf(c.id);
     final unit = kUnits.contains(c.unit) ? c.unit : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -252,6 +331,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
               icon: const Icon(Icons.edit_outlined, size: 18),
               onPressed: () => _renameCat(c),
             ),
+            if (c.id > 2)
+              IconButton(
+                tooltip: tr('delete_section'),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.delete_outline, size: 18, color: C.danger),
+                onPressed: () => _deleteSection(c),
+              ),
             const Spacer(),
             Text(tr('unit'), style: TextStyle(color: C.text2, fontSize: 12)),
             const SizedBox(width: 6),
@@ -268,7 +354,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           style: const TextStyle(fontWeight: FontWeight.w600))),
               ],
               onChanged: (v) {
-                if (v != null) AppDb.I.updateCat(c.id, unit: v);
+                if (v == null) return;
+                setState(() {
+                  for (final d in list) {
+                    if (d.qty != 0) d.unit = v;
+                  }
+                  _dirty = true;
+                });
+                AppDb.I.updateCat(c.id, unit: v);
               },
             ),
             const SizedBox(width: 6),
@@ -292,6 +385,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   index: i,
                   item: list[i],
                   autofocus: identical(list[i], _focusItem),
+                  nameFocus: _node(_nameNodes, list[i]),
+                  amountFocus: _node(_amountNodes, list[i]),
+                  onNext: () => _next(c.id, list[i]),
                   onChanged: () => _dirty = true,
                   onRemove: () => _removeRow(c.id, list[i]),
                 ),
@@ -387,6 +483,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       builder: (_, list, __) => Column(
                           children: [for (final c in list) _categoryCard(c)]),
                     ),
+                    OutlinedButton.icon(
+                      onPressed: _addSection,
+                      icon: const Icon(Icons.add),
+                      label: Text(tr('add_section')),
+                    ),
+                    const SizedBox(height: 12),
                     AppCard(
                       child: TextFormField(
                         controller: _desc,
@@ -416,11 +518,17 @@ class _ItemRow extends StatefulWidget {
       {super.key,
       required this.index,
       required this.item,
+      required this.nameFocus,
+      required this.amountFocus,
+      required this.onNext,
       required this.onChanged,
       required this.onRemove,
       this.autofocus = false});
   final int index;
   final ItemDraft item;
+  final FocusNode nameFocus;
+  final FocusNode amountFocus;
+  final VoidCallback onNext;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
   final bool autofocus;
@@ -432,30 +540,24 @@ class _ItemRow extends StatefulWidget {
 class _ItemRowState extends State<_ItemRow> {
   late final TextEditingController _name;
   late final TextEditingController _amount;
-  final FocusNode _nameFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     final it = widget.item;
     _name = TextEditingController(text: it.name);
-    // Jika satuannya sama dengan satuan bagian, tampilkan angkanya saja.
-    final same = it.unit == catById(it.categoryId).unit && it.qty != 0;
-    _amount = TextEditingController(text: same ? fmtQty(it.qty) : it.qtyText);
+    _amount = TextEditingController(text: it.qty != 0 ? fmtQty(it.qty) : '');
   }
 
   @override
   void dispose() {
     _name.dispose();
     _amount.dispose();
-    _nameFocus.dispose();
     super.dispose();
   }
 
   void _setAmount(String v) {
-    final (q, u) = parseAmount(v);
-    widget.item.qty = q;
-    widget.item.unit = u;
+    widget.item.qty = double.tryParse(v.trim().replaceAll(',', '.')) ?? 0;
     widget.onChanged();
   }
 
@@ -480,7 +582,7 @@ class _ItemRowState extends State<_ItemRow> {
           flex: 5,
           child: RawAutocomplete<String>(
             textEditingController: _name,
-            focusNode: _nameFocus,
+            focusNode: widget.nameFocus,
             optionsBuilder: (v) async {
               final q = v.text.trim();
               if (q.isEmpty) return const Iterable<String>.empty();
@@ -498,6 +600,11 @@ class _ItemRowState extends State<_ItemRow> {
               autofocus: widget.autofocus,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
+              onEditingComplete: () {},
+              onSubmitted: (_) {
+                onSubmit();
+                widget.amountFocus.requestFocus();
+              },
               decoration: _dense.copyWith(hintText: tr('material_name')),
               onChanged: (v) {
                 it.name = v;
@@ -538,21 +645,23 @@ class _ItemRowState extends State<_ItemRow> {
         Expanded(
           flex: 4,
           child: ListenableBuilder(
-            listenable: Listenable.merge([_amount, catsNotifier]),
-            builder: (_, __) {
-              // Jika hanya angka yang diketik, satuan bagian dipakai.
-              final t = _amount.text.trim();
-              final onlyNumber = t.isNotEmpty && !RegExp(r'[^\d.,\s]').hasMatch(t);
-              return TextField(
-                controller: _amount,
-                textInputAction: TextInputAction.done,
-                decoration: _dense.copyWith(
-                  hintText: tr('amount'),
-                  suffixText: onlyNumber ? catById(it.categoryId).unit : null,
-                ),
-                onChanged: _setAmount,
-              );
-            },
+            listenable: catsNotifier,
+            builder: (_, __) => TextField(
+              controller: _amount,
+              focusNode: widget.amountFocus,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              textInputAction: TextInputAction.next,
+              onEditingComplete: () {},
+              onSubmitted: (_) => widget.onNext(),
+              decoration: _dense.copyWith(
+                hintText: tr('amount'),
+                suffixText: it.unit.isEmpty ? catById(it.categoryId).unit : it.unit,
+              ),
+              onChanged: _setAmount,
+            ),
           ),
         ),
         IconButton(

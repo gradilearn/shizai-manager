@@ -7,8 +7,8 @@ class CatInfo {
   final int id;
   final String name;
   final String unit;
-  IconData get icon =>
-      id == 2 ? Icons.water_drop_outlined : Icons.inventory_2_outlined;
+  /// Semua list memakai ikon yang sama.
+  IconData get icon => Icons.list_alt_outlined;
 }
 
 const List<String> kUnits = ['g', 'l', 'kg', 'lbr', 'pack'];
@@ -21,8 +21,11 @@ List<CatInfo> get cats => catsNotifier.value;
 CatInfo catById(int id) =>
     cats.firstWhere((c) => c.id == id, orElse: () => cats.first);
 
-/// Kategori lama (3 = FUZAI, 4 = YOUKI, dst.) digabung ke SHIZAI (id 1).
-int normCat(Object? v) => toInt(v) == 2 ? 2 : 1;
+/// Id list yang tidak dikenal (mis. sudah dihapus) dialihkan ke SHIZAI (id 1).
+int normCat(Object? v) {
+  final id = toInt(v);
+  return cats.any((c) => c.id == id) ? id : 1;
+}
 
 String s(Object? v) => v == null ? '' : v.toString();
 int toInt(Object? v) => v is num ? v.toInt() : int.tryParse(s(v)) ?? 0;

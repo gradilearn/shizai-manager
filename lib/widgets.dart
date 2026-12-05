@@ -232,10 +232,15 @@ class ProductPhoto extends StatelessWidget {
 /// Kartu produk yang dipakai di Home, Produk, dan hasil pencarian.
 class ProductCard extends StatelessWidget {
   const ProductCard(
-      {super.key, required this.row, required this.onTap, this.menu});
+      {super.key,
+      required this.row,
+      required this.onTap,
+      this.menu,
+      this.handle});
   final Map<String, Object?> row;
   final VoidCallback onTap;
   final Widget? menu;
+  final Widget? handle; // gagang untuk menggeser urutan
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +248,7 @@ class ProductCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       child: Row(children: [
+        if (handle != null) handle!,
         ProductPhoto(path: row['photo_path'] as String?, size: 52),
         const SizedBox(width: 12),
         Expanded(
@@ -257,9 +263,6 @@ class ProductCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: C.text2, fontSize: 13)),
-            const SizedBox(height: 6),
-            Tag(tr('n_items', ['${toInt(row['item_count'])}']),
-                icon: Icons.layers_outlined),
           ]),
         ),
         if (menu != null) menu!,
