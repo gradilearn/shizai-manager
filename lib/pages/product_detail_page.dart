@@ -155,7 +155,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ]),
                 ),
                 const SizedBox(height: 14),
-                for (final c in cats) _section(c),
+                for (final c in cats)
+                  if (_of(c.id).isNotEmpty) _section(c),
+                if (cats.every((c) => _of(c.id).isEmpty))
+                  AppCard(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(tr('no_items'), style: TextStyle(color: C.text2)),
+                    ),
+                  ),
                 if (s(pr['description']).isNotEmpty) ...[
                   SectionTitle(tr('note')),
                   AppCard(

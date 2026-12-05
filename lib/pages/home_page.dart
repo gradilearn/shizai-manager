@@ -20,7 +20,7 @@ class _HomePageState extends State<HomePage> {
   final _search = TextEditingController();
   final _focus = FocusNode();
   int _products = 0, _materials = 0;
-  List<Rec> _added = [], _opened = [];
+  List<Rec> _opened = [];
   String _name = '';
 
   @override
@@ -40,7 +40,6 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _load() async {
     final c = await AppDb.I.counts();
-    final a = await AppDb.I.recentAdded();
     final o = await AppDb.I.recentOpened();
     String name = '';
     try {
@@ -50,7 +49,6 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _products = c.products;
       _materials = c.materials;
-      _added = a;
       _opened = o;
       _name = name;
     });
@@ -195,7 +193,6 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(width: 12),
                   _stat(Icons.layers_outlined, tr('stat_materials'), _materials),
                 ]),
-                _list(tr('recent_added'), _added, tr('recent_added_empty')),
                 _list(tr('recent_opened'), _opened, tr('recent_opened_empty')),
               ],
             ),

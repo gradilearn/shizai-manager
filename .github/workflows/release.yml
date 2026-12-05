@@ -1,0 +1,96 @@
+name: Build & Release APK
+
+# Setiap push ke main yang mengubah kode aplikasi akan membangun APK dan membuat rilis.
+# Versi diambil dari pubspec.yaml (version: X.Y.Z+BUILD). Naikkan sebelum push.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baca versi
+        id: v
+        run: |
+          LINE=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//' | tr -d '\r ')
+          echo "name=${LINE%+*}" >> "$GITHUB_OUTPUT"
+          echo "build=${LINE#*+}" >> "$GITHUB_OUTPUT"
+
+      - name: Pastikan versi belum pernah dirilis
+        run: |
+          if gh release view "v${{ steps.v.outputs.name }}" >/dev/null 2>&1; then
+            echo "::error::Rilis v${{ steps.v.outputs.name }} sudah ada. Naikkan version di pubspec.yaml."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Kunci tanda tangan yang sama dengan build di laptop, supaya HP menerima update.
+      - name: Pasang kunci tanda tangan
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret DEBUG_KEYSTORE_B64 belum diisi."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+
+      - run: flutter pub get
+      - run: flutter build apk --release
+
+      - name: Buat rilis
+        run: |
+          NOTES="$(git log -1 --pretty=%s)"
+          gh release create "v${{ steps.v.outputs.name }}" \
+            build/app/outputs/flutter-apk/app-release.apk \
+            --title "v${{ steps.v.outputs.name }}" --notes "$NOTES"
+
+      - name: Perbarui version.json
+        run: |
+          NOTES="$(git log -1 --pretty=%s)"
+          python3 - "$NOTES" <<'PY'
+          import json, sys
+          data = {
+              "build": int("${{ steps.v.outputs.build }}"),
+              "version": "${{ steps.v.outputs.name }}",
+              "apk_url": "https://github.com/${{ github.repository }}/releases/download/v${{ steps.v.outputs.name }}/app-release.apk",
+              "notes": sys.argv[1],
+          }
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add version.json
+          git commit -m "version.json v${{ steps.v.outputs.name }}" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main

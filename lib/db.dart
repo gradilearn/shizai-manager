@@ -45,7 +45,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'shizai_manager.db');
     return openDatabase(
       path,
-      version: 4,
+      version: 5,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -68,7 +68,8 @@ CREATE TABLE products(
   description TEXT NOT NULL DEFAULT '',
   photo_path TEXT,
   created_at INTEGER NOT NULL,
-  last_opened_at INTEGER
+  last_opened_at INTEGER,
+  sort_order INTEGER NOT NULL DEFAULT 0
 )''');
         await d.execute('''
 CREATE TABLE materials(
@@ -76,7 +77,8 @@ CREATE TABLE materials(
   name TEXT NOT NULL,
   code TEXT NOT NULL DEFAULT '',
   category_id INTEGER NOT NULL REFERENCES categories(id),
-  default_unit TEXT NOT NULL DEFAULT ''
+  default_unit TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0
 )''');
         await _createV3Tables(d);
         await d.execute('''
@@ -145,6 +147,21 @@ UPDATE product_materials SET sub_product_id =
           // Sistem sub produk dihapus: tiap sub produk menjadi produk sendiri.
           await _flattenSubs(d);
         }
+        if (from < 5) {
+          // Urutan manual untuk daftar produk dan shizai (awalnya urut abjad).
+          await d.execute(
+              'ALTER TABLE products ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0');
+          await d.execute(
+              'ALTER TABLE materials ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0');
+          for (final t in ['products', 'materials']) {
+            final rows =
+                await d.query(t, columns: ['id'], orderBy: 'name COLLATE NOCASE');
+            for (var i = 0; i < rows.length; i++) {
+              await d.update(t, {'sort_order': i + 1},
+                  where: 'id = ?', whereArgs: [rows[i]['id']]);
+            }
+          }
+        }
       },
     );
   }
@@ -197,6 +214,39 @@ CREATE TABLE tasks(
     await refreshCats();
   }
 
+  /// Menambah list baru (selain CHOUMIEKI/SHIZAI). Mengembalikan id-nya.
+  Future<int> addCat(String name) async {
+    final d = await db;
+    final maxId =
+        Sqflite.firstIntValue(await d.rawQuery('SELECT MAX(id) FROM categories')) ?? 2;
+    final maxSort = Sqflite.firstIntValue(
+            await d.rawQuery('SELECT MAX(sort_order) FROM categories')) ??
+        2;
+    final id = maxId < 2 ? 3 : maxId + 1;
+    await d.insert('categories', {
+      'id': id,
+      'code': 'C$id',
+      'name': name.trim(),
+      'sort_order': maxSort + 1,
+      'default_unit': 'kg',
+    });
+    await refreshCats();
+    return id;
+  }
+
+  /// Menghapus list tambahan. Mengembalikan kode error bila masih dipakai.
+  Future<String?> deleteCat(int id) async {
+    if (id <= 2) return 'err_cat_base';
+    final d = await db;
+    final n = Sqflite.firstIntValue(await d.rawQuery(
+            'SELECT COUNT(*) FROM product_materials WHERE category_id = ?', [id])) ??
+        0;
+    if (n > 0) return 'err_cat_used:$n';
+    await d.delete('categories', where: 'id = ?', whereArgs: [id]);
+    await refreshCats();
+    return null;
+  }
+
   // --------------------------------------------------------------- produk
 
   static const _itemCount =
@@ -208,7 +258,18 @@ CREATE TABLE tasks(
     return d.rawQuery('''
 SELECT p.*, $_itemCount FROM products p
 WHERE p.name LIKE ?1 OR p.japanese_name LIKE ?1
-ORDER BY p.name COLLATE NOCASE''', [like]);
+ORDER BY p.sort_order, p.name COLLATE NOCASE''', [like]);
+  }
+
+  /// Menyimpan urutan manual. Nomor dimulai dari 1; item baru (0) tampil paling atas.
+  Future<void> saveOrder(String table, List<int> ids) async {
+    if (table != 'products' && table != 'materials') return;
+    final d = await db;
+    final b = d.batch();
+    for (var i = 0; i < ids.length; i++) {
+      b.update(table, {'sort_order': i + 1}, where: 'id = ?', whereArgs: [ids[i]]);
+    }
+    await b.commit(noResult: true);
   }
 
   Future<List<Rec>> recentAdded() async {
@@ -502,7 +563,7 @@ WHERE pm.sub_product_id = ? ORDER BY pm.sort_order, pm.id''', [subId]);
     final like = '%${q.trim()}%';
     return d.rawQuery('''
 SELECT m.*, (SELECT COUNT(DISTINCT pm.product_id) FROM product_materials pm WHERE pm.material_id = m.id) AS used_by
-FROM materials m WHERE m.name LIKE ?1 ORDER BY m.name COLLATE NOCASE''', [like]);
+FROM materials m WHERE m.name LIKE ?1 ORDER BY m.sort_order, m.name COLLATE NOCASE''', [like]);
   }
 
   Future<String?> saveMaterial({int? id, required String name}) async {
@@ -708,6 +769,63 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
               }
           ];
 
+    final catMap = <int, int>{};
+    int mapCat(Object? v) {
+      final id = toInt(v);
+      if (id == 1 || id == 2) return id;
+      return catMap[id] ?? 1;
+    }
+
+    Future<void> syncCats(DatabaseExecutor txn, bool replace) async {
+      if (data['categories'] is! List) return;
+      for (final c in (data['categories'] as List).cast<Map>()) {
+        final id = toInt(c['id']);
+        final name = s(c['name']).trim();
+        final unit = s(c['default_unit']).isEmpty ? 'kg' : s(c['default_unit']);
+        if (id == 1 || id == 2) {
+          if (replace) {
+            final v = <String, Object?>{'default_unit': unit};
+            if (name.isNotEmpty) v['name'] = name;
+            await txn.update('categories', v, where: 'id = ?', whereArgs: [id]);
+          }
+          continue;
+        }
+        if (name.isEmpty) continue;
+        if (replace) {
+          await txn.insert('categories', {
+            'id': id,
+            'code': 'C$id',
+            'name': name,
+            'sort_order': toInt(c['sort_order']),
+            'default_unit': unit,
+          });
+          catMap[id] = id;
+        } else {
+          final found = await txn.query('categories',
+              where: 'LOWER(name) = LOWER(?)', whereArgs: [name], limit: 1);
+          if (found.isNotEmpty) {
+            catMap[id] = toInt(found.first['id']);
+          } else {
+            final mx = Sqflite.firstIntValue(
+                    await txn.rawQuery('SELECT MAX(id) FROM categories')) ??
+                2;
+            final ms = Sqflite.firstIntValue(
+                    await txn.rawQuery('SELECT MAX(sort_order) FROM categories')) ??
+                2;
+            final nid = mx + 1;
+            await txn.insert('categories', {
+              'id': nid,
+              'code': 'C$nid',
+              'name': name,
+              'sort_order': ms + 1,
+              'default_unit': unit,
+            });
+            catMap[id] = nid;
+          }
+        }
+      }
+    }
+
     await d.transaction((txn) async {
       if (replace) {
         await txn.delete('tasks');
@@ -715,16 +833,23 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
         await txn.delete('sub_products');
         await txn.delete('products');
         await txn.delete('materials');
+        await txn.delete('categories', where: 'id > 2');
+        await syncCats(txn, true);
         for (final m in mats) {
           await txn.insert('materials', {
             'id': m['id'],
+            'sort_order': toInt(m['sort_order']),
             ..._pick(m, _matCols),
-            'category_id': normCat(m['category_id']),
+            'category_id': mapCat(m['category_id']),
           });
         }
         for (final pr in prods) {
-          await txn.insert('products',
-              {'id': pr['id'], 'created_at': now, ..._pick(pr, _productCols)});
+          await txn.insert('products', {
+            'id': pr['id'],
+            'created_at': now,
+            'sort_order': toInt(pr['sort_order']),
+            ..._pick(pr, _productCols)
+          });
         }
         final subIds = <int>{};
         for (final sp in subs) {
@@ -742,7 +867,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
             'sub_product_id': it['sub_product_id'] ?? it['product_id'],
             'material_id': it['material_id'],
             ..._pick(it, _pmCols),
-            'category_id': normCat(it['category_id']),
+            'category_id': mapCat(it['category_id']),
           });
         }
         for (final t in tasks) {
@@ -756,23 +881,10 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
             'sub_product_id': sid,
           });
         }
-        if (data['categories'] is List) {
-          for (final c in (data['categories'] as List).cast<Map>()) {
-            final id = toInt(c['id']);
-            if (id != 1 && id != 2) continue;
-            final v = <String, Object?>{};
-            if (s(c['name']).isNotEmpty) v['name'] = s(c['name']);
-            if (s(c['default_unit']).isNotEmpty) {
-              v['default_unit'] = s(c['default_unit']);
-            }
-            if (v.isNotEmpty) {
-              await txn.update('categories', v, where: 'id = ?', whereArgs: [id]);
-            }
-          }
-        }
         return;
       }
 
+      await syncCats(txn, false);
       final matMap = <int, int>{};
       for (final m in mats) {
         final found = await txn.query('materials',
@@ -783,7 +895,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
             ? toInt(found.first['id'])
             : await txn.insert('materials', {
                 ..._pick(m, _matCols),
-                'category_id': normCat(m['category_id']),
+                'category_id': mapCat(m['category_id']),
               });
       }
       final prodMap = <int, int>{};
@@ -813,7 +925,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
           'sub_product_id': sid,
           'material_id': mid,
           ..._pick(it, _pmCols),
-          'category_id': normCat(it['category_id']),
+          'category_id': mapCat(it['category_id']),
         });
       }
       for (final t in tasks) {
