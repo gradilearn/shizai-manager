@@ -40,6 +40,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late int _kind = widget.kind;
   int? _recipeId;
   String _recipeName = '';
+  List<Rec> _recipeItems = []; // pratinjau isi resep (hanya baca)
 
   bool get _isEdit => widget.productId != null;
   bool get _isRecipe => _kind == 1;
@@ -102,6 +103,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         _recipeId = null;
       } else {
         _recipeName = s(r['name']);
+        _recipeItems =
+            await AppDb.I.getItems(await AppDb.I.subOf(toInt(r['id'])));
       }
     }
     // Setiap bagian minimal punya satu baris kosong siap diisi.
@@ -350,8 +353,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
       ),
     );
     if (res == null) return;
+    final items = res == 0
+        ? <Rec>[]
+        : await AppDb.I.getItems(await AppDb.I.subOf(res));
+    if (!mounted) return;
     setState(() {
       _dirty = true;
+      _recipeItems = items;
       if (res == 0) {
         _recipeId = null;
         _recipeName = '';
@@ -361,6 +369,59 @@ class _ProductFormPageState extends State<ProductFormPage> {
             s(list.firstWhere((r) => toInt(r['id']) == res)['name']);
       }
     });
+  }
+
+  /// Bagian yang tampil di form: produk hanya menampilkan SHIZAI (atau bagian
+  /// lama yang sudah berisi); resep menampilkan semua bagian.
+  bool _showCat(CatInfo c) {
+    if (_isRecipe || c.id == 1) return true;
+    return (_rows[c.id] ?? const <ItemDraft>[])
+        .any((d) => d.name.trim().isNotEmpty);
+  }
+
+  /// Isi resep yang dipilih, ditampilkan langsung di bawah pilihan resep.
+  Widget _recipePreview() {
+    final blocks = <Widget>[];
+    for (final c in cats) {
+      final rows = _recipeItems
+          .where((e) => normCat(e['category_id']) == c.id)
+          .toList();
+      if (rows.isEmpty) continue;
+      blocks.add(Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AppCard(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Icon(c.icon, color: C.fg, size: 20),
+              const SizedBox(width: 8),
+              Text(c.name,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700, color: C.text, fontSize: 14)),
+            ]),
+            const SizedBox(height: 6),
+            for (final r in rows)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration:
+                    BoxDecoration(border: Border(top: BorderSide(color: C.border))),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(ItemDraft.fromRow(r).name,
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, color: C.text)),
+                  ),
+                  Text(ItemDraft.fromRow(r).qtyText,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700, color: C.fg)),
+                ]),
+              ),
+          ]),
+        ),
+      ));
+    }
+    if (blocks.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: blocks);
   }
 
   Widget _recipeTile() => AppCard(
@@ -560,19 +621,26 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     const SizedBox(height: 14),
                     if (!_isRecipe) ...[
                       _recipeTile(),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 10),
+                      if (_recipeId != null) _recipePreview(),
+                      const SizedBox(height: 4),
                     ],
                     ValueListenableBuilder<List<CatInfo>>(
                       valueListenable: catsNotifier,
                       builder: (_, list, __) => Column(
-                          children: [for (final c in list) _categoryCard(c)]),
+                          children: [
+                            for (final c in list)
+                              if (_showCat(c)) _categoryCard(c)
+                          ]),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: _addSection,
-                      icon: const Icon(Icons.add),
-                      label: Text(tr('add_section')),
-                    ),
-                    const SizedBox(height: 12),
+                    if (_isRecipe) ...[
+                      OutlinedButton.icon(
+                        onPressed: _addSection,
+                        icon: const Icon(Icons.add),
+                        label: Text(tr('add_section')),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     AppCard(
                       child: TextFormField(
                         controller: _desc,
