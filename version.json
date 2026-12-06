@@ -1,6 +1,6 @@
 {
-  "build": 14,
-  "version": "1.8.1",
-  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.1/app-release.apk",
-  "notes": "v1.8.1: resep awal (18 resep) diimpor otomatis sekali"
+  "build": 16,
+  "version": "1.8.3",
+  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.3/app-release.apk",
+  "notes": "Seed resep: sesuaikan dengan foto (ふぐさし, 鯨, 焼ふぐ 食塩600, 酢飯 2.5K, ごはんのおとも 旨煮)"
 }
