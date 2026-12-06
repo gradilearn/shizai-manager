@@ -1,6 +1,6 @@
 {
-  "build": 16,
-  "version": "1.8.3",
-  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.3/app-release.apk",
-  "notes": "Seed resep: sesuaikan dengan foto (ふぐさし, 鯨, 焼ふぐ 食塩600, 酢飯 2.5K, ごはんのおとも 旨煮)"
+  "build": 17,
+  "version": "1.8.4",
+  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.4/app-release.apk",
+  "notes": "v1.8.4: ikon adaptif latar putih, sudut transparan (hilangkan border abu-abu)"
 }
