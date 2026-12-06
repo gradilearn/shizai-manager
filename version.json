@@ -1,6 +1,6 @@
 {
-  "build": 12,
-  "version": "1.7.0",
-  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.7.0/app-release.apk",
-  "notes": "Tab Daftar, filter Produk/Shizai, urutan bisa digeser"
+  "build": 13,
+  "version": "1.8.0",
+  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.0/app-release.apk",
+  "notes": "v1.8.0: Resep terpisah dari Produk; cari berdasarkan produk, resep, shizai"
 }
