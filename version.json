@@ -1,6 +1,6 @@
 {
-  "build": 13,
-  "version": "1.8.0",
-  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.0/app-release.apk",
-  "notes": "v1.8.0: Resep terpisah dari Produk; cari berdasarkan produk, resep, shizai"
+  "build": 14,
+  "version": "1.8.1",
+  "apk_url": "https://github.com/gradilearn/shizai-manager/releases/download/v1.8.1/app-release.apk",
+  "notes": "v1.8.1: resep awal (18 resep) diimpor otomatis sekali"
 }
