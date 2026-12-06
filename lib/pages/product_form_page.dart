@@ -400,7 +400,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       fontWeight: FontWeight.w700, color: C.text, fontSize: 14)),
             ]),
             const SizedBox(height: 6),
-            for (final r in rows)
+            for (final r in rows) ...[
+              if (toInt(r['gap']) == 1) const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration:
@@ -416,6 +417,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                           fontWeight: FontWeight.w700, color: C.fg)),
                 ]),
               ),
+            ],
           ]),
         ),
       ));
@@ -721,7 +723,7 @@ class _ItemRowState extends State<_ItemRow> {
   Widget build(BuildContext context) {
     final it = widget.item;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(top: it.gap ? 14 : 0, bottom: 8),
       child: Row(children: [
         ReorderableDragStartListener(
           index: widget.index,
@@ -817,8 +819,22 @@ class _ItemRowState extends State<_ItemRow> {
           ),
         ),
         IconButton(
+          tooltip: tr('gap_row'),
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 40),
+          padding: EdgeInsets.zero,
+          icon: Icon(Icons.vertical_align_top,
+              size: 20, color: it.gap ? C.fg : C.text2.withValues(alpha: 0.5)),
+          onPressed: () {
+            setState(() => it.gap = !it.gap);
+            widget.onChanged();
+          },
+        ),
+        IconButton(
           tooltip: tr('remove_row'),
           visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 40),
+          padding: EdgeInsets.zero,
           icon: Icon(Icons.close, color: C.text2),
           onPressed: widget.onRemove,
         ),

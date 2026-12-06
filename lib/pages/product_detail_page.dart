@@ -19,15 +19,19 @@ class ProductDetailPage extends StatefulWidget {
   State<ProductDetailPage> createState() => _ProductDetailPageState();
 }
 
-class _ProductDetailPageState extends State<ProductDetailPage> {
+class _ProductDetailPageState extends State<ProductDetailPage>
+    with SingleTickerProviderStateMixin {
   Rec? _p;
   List<Rec> _items = [];
   Rec? _recipe; // resep yang dipakai produk ini
   List<Rec> _recipeItems = [];
   List<Rec> _users = []; // produk yang memakai resep ini
   bool _loaded = false;
-  final _pc = PageController();
-  int _pageNo = 0;
+  // Kartu dibalik seperti flashcard: 0 = 日本語 (depan), 1 = Romaji (belakang).
+  late final AnimationController _fc = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 420));
+  double _dragX = 0;
+  int _dir = 1; // arah putar: 1 = geser kiri, -1 = geser kanan
 
   @override
   void initState() {
@@ -42,7 +46,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   void dispose() {
     dataVersion.removeListener(_load);
     catsNotifier.removeListener(_refresh);
-    _pc.dispose();
+    _fc.dispose();
     super.dispose();
   }
 
@@ -99,6 +103,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       b.writeln('\n${c.name}');
       for (final it in list) {
         final d = ItemDraft.fromRow(it);
+        if (d.gap) b.writeln();
         b.writeln('- ${d.name} — ${d.qtyText}');
       }
     }
@@ -157,55 +162,45 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  /// Dua halaman (日本語 / Romaji) yang berputar seperti membalik kartu saat digeser.
+  void _flipCard(int dir) {
+    _dir = dir;
+    if (_fc.isAnimating) return;
+    if (_fc.value < 0.5) {
+      _fc.animateTo(1, curve: Curves.easeInOutCubic);
+    } else {
+      _fc.animateTo(0, curve: Curves.easeInOutCubic);
+    }
+  }
+
+  /// Satu kartu dengan dua sisi (日本語 / Romaji). Geser kiri atau kanan
+  /// untuk membalik, seperti flashcard.
   Widget _flip() {
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < 2; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ChoiceChip(
-                label: Text(tr(i == 0 ? 'page_jp' : 'page_romaji')),
-                selected: _pageNo == i,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => _pc.animateToPage(i,
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeInOut),
-              ),
-            ),
-        ]),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (_) => _dragX = 0,
+      onHorizontalDragUpdate: (d) => _dragX += d.delta.dx,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (_dragX.abs() > 60 || v.abs() > 500) {
+          _flipCard(_dragX < 0 || v < 0 ? 1 : -1);
+        }
+      },
+      child: AnimatedBuilder(
+        animation: _fc,
+        builder: (_, __) {
+          final back = _fc.value > 0.5;
+          final angle = _fc.value * math.pi * _dir;
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(angle)
+              ..rotateY(back ? math.pi * _dir * -1 : 0),
+            child: _page(back),
+          );
+        },
       ),
-      Expanded(
-        child: PageView.builder(
-          controller: _pc,
-          itemCount: 2,
-          onPageChanged: (i) => setState(() => _pageNo = i),
-          itemBuilder: (_, i) => AnimatedBuilder(
-            animation: _pc,
-            builder: (_, child) {
-              var v = 0.0;
-              if (_pc.hasClients && _pc.position.haveDimensions) {
-                v = (_pc.page ?? i.toDouble()) - i;
-              } else {
-                v = (_pageNo - i).toDouble();
-              }
-              final a = v.clamp(-1.0, 1.0) * math.pi / 2;
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0012)
-                  ..rotateY(a),
-                child: child,
-              );
-            },
-            child: _page(i == 1),
-          ),
-        ),
-      ),
-    ]);
+    );
   }
 
   Widget _page(bool romaji) {
@@ -338,7 +333,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(tr('no_items'), style: TextStyle(color: C.text2)),
                 ),
-              for (final r in list) _itemRow(ItemDraft.fromRow(r), romaji ? s(r['romaji']) : ''),
+              for (var i = 0; i < list.length; i++) ...[
+                if (i > 0 && toInt(list[i]['gap']) == 1) const SizedBox(height: 18),
+                _itemRow(ItemDraft.fromRow(list[i]),
+                    romaji ? s(list[i]['romaji']) : ''),
+              ],
             ],
           ),
         ),

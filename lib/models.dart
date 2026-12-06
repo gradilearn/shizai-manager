@@ -58,6 +58,7 @@ class ItemDraft {
     this.unit = '',
     this.spec = '',
     this.note = '',
+    this.gap = false,
   });
 
   int? materialId;
@@ -68,6 +69,7 @@ class ItemDraft {
   String unit;
   String spec;
   String note;
+  bool gap; // beri jarak di atas baris ini (pemisah bahan tambahan)
 
   factory ItemDraft.fromRow(Map<String, Object?> r) => ItemDraft(
         materialId: toInt(r['material_id']),
@@ -78,6 +80,7 @@ class ItemDraft {
         unit: s(r['unit']),
         spec: s(r['specification']),
         note: s(r['note']),
+        gap: toInt(r['gap']) == 1,
       );
 
   String get qtyText {

@@ -815,7 +815,8 @@
    "unit": "g",
    "specification": "",
    "note": "塩辛",
-   "sort_order": 7
+   "sort_order": 7,
+   "gap": 1
   },
   {
    "product_id": 1,
@@ -1332,7 +1333,8 @@
    "unit": "g",
    "specification": "",
    "note": "塩辛",
-   "sort_order": 10
+   "sort_order": 10,
+   "gap": 1
   },
   {
    "product_id": 9,

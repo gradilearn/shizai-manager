@@ -23,6 +23,7 @@ const _pmCols = [
   'specification',
   'note',
   'sort_order',
+  'gap',
 ];
 const _taskCols = [
   'task_date',
@@ -46,7 +47,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'shizai_manager.db');
     return openDatabase(
       path,
-      version: 7,
+      version: 8,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -96,7 +97,8 @@ CREATE TABLE product_materials(
   unit TEXT NOT NULL DEFAULT '',
   specification TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
-  sort_order INTEGER NOT NULL DEFAULT 0
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  gap INTEGER NOT NULL DEFAULT 0
 )''');
         await d.execute('CREATE INDEX idx_pm_product ON product_materials(product_id)');
         await d.execute('CREATE INDEX idx_pm_sub ON product_materials(sub_product_id)');
@@ -172,6 +174,16 @@ UPDATE product_materials SET sub_product_id =
           await d.execute(
               'ALTER TABLE products ADD COLUMN kind INTEGER NOT NULL DEFAULT 0');
           await d.execute('ALTER TABLE products ADD COLUMN recipe_id INTEGER');
+        }
+        if (from < 8) {
+          // Jarak pemisah antara bahan utama dan bahan tambahan.
+          await d.execute(
+              'ALTER TABLE product_materials ADD COLUMN gap INTEGER NOT NULL DEFAULT 0');
+          await d.execute('''
+UPDATE product_materials SET gap = 1
+WHERE material_id IN (SELECT id FROM materials WHERE name = '鷹の爪')
+  AND product_id IN (SELECT id FROM products
+                     WHERE kind = 1 AND name IN ('Fugusashi', 'Ansashi'))''');
         }
         if (from < 7) {
           // Tulisan romaji untuk nama bahan (tampil saat resep dibalik).
@@ -470,8 +482,8 @@ WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
     });
     await txn.execute('''
 INSERT INTO product_materials(product_id, sub_product_id, material_id, category_id,
-  quantity, unit, specification, note, sort_order)
-SELECT ?, ?, material_id, category_id, quantity, unit, specification, note, sort_order
+  quantity, unit, specification, note, sort_order, gap)
+SELECT ?, ?, material_id, category_id, quantity, unit, specification, note, sort_order, gap
 FROM product_materials WHERE sub_product_id = ?''', [productId, nid, subId]);
     return nid;
   }
@@ -550,6 +562,7 @@ WHERE pm.sub_product_id = ? ORDER BY pm.sort_order, pm.id''', [subId]);
           'unit': it.unit,
           'specification': it.spec,
           'note': it.note,
+          'gap': it.gap ? 1 : 0,
           'sort_order': n++,
         });
       }
