@@ -1,7 +1,7 @@
 name: shizai_manager
 description: キロクマップ - database referensi kebutuhan material produksi (BOM), offline.
 publish_to: 'none'
-version: 1.8.0+13
+version: 1.8.1+14
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -30,6 +30,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/icon.png
+    - assets/seed/resep_awal.json
   fonts:
     - family: PlusJakartaSans
       fonts:

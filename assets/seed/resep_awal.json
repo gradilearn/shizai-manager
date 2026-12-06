@@ -1,0 +1,1758 @@
+{
+ "app": "SHIZAI MANAGER",
+ "version": 3,
+ "exported_at": "2026-12-06T11:13:36",
+ "products": [
+  {
+   "id": 1,
+   "name": "ふくさし",
+   "code": "",
+   "japanese_name": "Fuku Sashi",
+   "category": "",
+   "description": "Bumbu fugu sashimi. シリコーン ditambahkan paling akhir (最終添加).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 1,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 2,
+   "name": "タレ（混ぜご飯用）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Saus untuk nasi campur. Total 970 g (つゆ 61,9% / 砂糖 28,9% / 食塩 9,3%).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 2,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 3,
+   "name": "タレ（鍋飯用）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Saus nabe meshi. Total 460 g.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 3,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 4,
+   "name": "鯖の塩ソボロ味付け",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Bumbu soboro ikan saba. 飲料1Kに対し (per 1 kg).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 4,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 5,
+   "name": "生ハム 漬け込み液（10L）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Larutan marinasi ham ikan untuk 10 liter.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 5,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 6,
+   "name": "生ハム 漬け込み液（40L）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Larutan marinasi ham ikan untuk 40 liter.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 6,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 7,
+   "name": "たたき 漬け込み液",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Marinasi tataki. 一昼夜漬け込み (rendam 1 hari 1 malam).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 7,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 8,
+   "name": "おつまみふぐ 漬け込み液",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Marinasi camilan fugu. 20分漬け込み (rendam 20 menit).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 8,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 9,
+   "name": "あんさし",
+   "code": "",
+   "japanese_name": "An Sashi",
+   "category": "",
+   "description": "Per 1 kg bahan utama. シリコーン 最終添加 (paling akhir).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 9,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 10,
+   "name": "（名称不明・要確認）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Judul terpotong di foto. 原料1Kに対して (per 1 kg bahan baku).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 10,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 11,
+   "name": "生姜煮",
+   "code": "",
+   "japanese_name": "Shoga-ni",
+   "category": "",
+   "description": "Olahan ikan dengan jahe. 原料1Kに対して (per 1 kg bahan baku).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 11,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 12,
+   "name": "明太子",
+   "code": "",
+   "japanese_name": "Mentaiko",
+   "category": "",
+   "description": "原料1Kに対して (per 1 kg bahan baku).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 12,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 13,
+   "name": "焼ふぐ 3尾（塩味）",
+   "code": "",
+   "japanese_name": "Yaki Fugu",
+   "category": "",
+   "description": "Fugu panggang 3 ekor, rasa asin.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 13,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 14,
+   "name": "焼ふぐ 3尾（醤油味）",
+   "code": "",
+   "japanese_name": "Yaki Fugu",
+   "category": "",
+   "description": "Fugu panggang 3 ekor, rasa kecap.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 14,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 15,
+   "name": "串バル 塩／燻製",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Bumbu garam/pengasapan produk tusuk. 串バル醤油は焼ふぐ（醤油味）と同一.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 15,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 16,
+   "name": "棒寿司用酢飯",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "無洗米5Kに対し (per 5 kg beras tanpa dicuci).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 16,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 17,
+   "name": "アヒージョの味付け",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Marinasi 20 menit.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 17,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 18,
+   "name": "干物（あじ）",
+   "code": "",
+   "japanese_name": "",
+   "category": "",
+   "description": "Ikan aji kering. Rendam 1 malam (1晩).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 18,
+   "kind": 1,
+   "recipe_id": null
+  }
+ ],
+ "sub_products": [
+  {
+   "id": 1,
+   "product_id": 1,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 2,
+   "product_id": 2,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 3,
+   "product_id": 3,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 4,
+   "product_id": 4,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 5,
+   "product_id": 5,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 6,
+   "product_id": 6,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 7,
+   "product_id": 7,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 8,
+   "product_id": 8,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 9,
+   "product_id": 9,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 10,
+   "product_id": 10,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 11,
+   "product_id": 11,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 12,
+   "product_id": 12,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 13,
+   "product_id": 13,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 14,
+   "product_id": 14,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 15,
+   "product_id": 15,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 16,
+   "product_id": 16,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 17,
+   "product_id": 17,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  },
+  {
+   "id": 18,
+   "product_id": 18,
+   "name": "Utama",
+   "sort_order": 0,
+   "created_at": 1796523216833
+  }
+ ],
+ "materials": [
+  {
+   "id": 1,
+   "name": "食塩",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 2,
+   "name": "塩辛SD",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 3,
+   "name": "ソルビトール",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 4,
+   "name": "アルコール",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 5,
+   "name": "味てんぐ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 6,
+   "name": "ネンドアップ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 7,
+   "name": "シリコーン",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 8,
+   "name": "鷹の爪",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 9,
+   "name": "柚子こしょう",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 10,
+   "name": "柚子皮",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 11,
+   "name": "うに",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 12,
+   "name": "昆布",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 13,
+   "name": "シャキわさ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 14,
+   "name": "生わさび",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 15,
+   "name": "松前",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 16,
+   "name": "数の子",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 17,
+   "name": "つゆ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 18,
+   "name": "砂糖",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 19,
+   "name": "湯",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 20,
+   "name": "酵母エキス",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 21,
+   "name": "水",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 22,
+   "name": "魚醤",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 23,
+   "name": "カリベース",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 24,
+   "name": "HAフレッシュ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 25,
+   "name": "しょうゆ（つゆ）",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 26,
+   "name": "かんずり",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 27,
+   "name": "茎わさび",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 28,
+   "name": "ポン酢あん肝",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 29,
+   "name": "淡口醤油",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 30,
+   "name": "オリゴトース",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 31,
+   "name": "料理酒",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 32,
+   "name": "生姜",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 33,
+   "name": "ゴマ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 34,
+   "name": "辛味調味液",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 35,
+   "name": "バラ子",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 36,
+   "name": "追いがつおつゆ",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 37,
+   "name": "調味酢",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 38,
+   "name": "いりごま",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 39,
+   "name": "河豚",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 40,
+   "name": "鮟鱇",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  },
+  {
+   "id": 41,
+   "name": "食塩水",
+   "code": "",
+   "category_id": 2,
+   "default_unit": "",
+   "sort_order": 0
+  }
+ ],
+ "product_materials": [
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 80,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 2,
+   "category_id": 2,
+   "quantity": 185,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 3,
+   "category_id": 2,
+   "quantity": 185,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 4,
+   "category_id": 2,
+   "quantity": 46,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 5,
+   "category_id": 2,
+   "quantity": 80,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 6,
+   "category_id": 2,
+   "quantity": 10,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 5
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 7,
+   "category_id": 2,
+   "quantity": 0,
+   "unit": "Sedikit",
+   "specification": "",
+   "note": "最終添加",
+   "sort_order": 6
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 8,
+   "category_id": 2,
+   "quantity": 3,
+   "unit": "g",
+   "specification": "",
+   "note": "塩辛",
+   "sort_order": 7
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 9,
+   "category_id": 2,
+   "quantity": 16,
+   "unit": "g",
+   "specification": "",
+   "note": "Yuzu",
+   "sort_order": 8
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 10,
+   "category_id": 2,
+   "quantity": 16,
+   "unit": "g",
+   "specification": "",
+   "note": "Yuzu",
+   "sort_order": 9
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 11,
+   "category_id": 2,
+   "quantity": 130,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 10
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 12,
+   "category_id": 2,
+   "quantity": 8,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 11
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 13,
+   "category_id": 2,
+   "quantity": 60,
+   "unit": "g",
+   "specification": "",
+   "note": "Wasabi",
+   "sort_order": 12
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 14,
+   "category_id": 2,
+   "quantity": 80,
+   "unit": "g",
+   "specification": "",
+   "note": "Wasabi segar",
+   "sort_order": 13
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 15,
+   "category_id": 2,
+   "quantity": 1000,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 14
+  },
+  {
+   "product_id": 1,
+   "sub_product_id": 1,
+   "material_id": 16,
+   "category_id": 2,
+   "quantity": 150,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 15
+  },
+  {
+   "product_id": 2,
+   "sub_product_id": 2,
+   "material_id": 17,
+   "category_id": 2,
+   "quantity": 600,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 2,
+   "sub_product_id": 2,
+   "material_id": 18,
+   "category_id": 2,
+   "quantity": 280,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 2,
+   "sub_product_id": 2,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 90,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 3,
+   "sub_product_id": 3,
+   "material_id": 19,
+   "category_id": 2,
+   "quantity": 300,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 3,
+   "sub_product_id": 3,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 55,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 3,
+   "sub_product_id": 3,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 5,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 3,
+   "sub_product_id": 3,
+   "material_id": 17,
+   "category_id": 2,
+   "quantity": 100,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 4,
+   "sub_product_id": 4,
+   "material_id": 19,
+   "category_id": 2,
+   "quantity": 160,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 4,
+   "sub_product_id": 4,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 30,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 4,
+   "sub_product_id": 4,
+   "material_id": 18,
+   "category_id": 2,
+   "quantity": 16,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 4,
+   "sub_product_id": 4,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 1.5,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 10,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 500,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 22,
+   "category_id": 2,
+   "quantity": 200,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 25,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 23,
+   "category_id": 2,
+   "quantity": 100,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 5,
+   "sub_product_id": 5,
+   "material_id": 24,
+   "category_id": 2,
+   "quantity": 150,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 5
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 40,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 2000,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 22,
+   "category_id": 2,
+   "quantity": 800,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 100,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 23,
+   "category_id": 2,
+   "quantity": 400,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 6,
+   "sub_product_id": 6,
+   "material_id": 24,
+   "category_id": 2,
+   "quantity": 600,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 5
+  },
+  {
+   "product_id": 7,
+   "sub_product_id": 7,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 1,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 7,
+   "sub_product_id": 7,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 50,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 7,
+   "sub_product_id": 7,
+   "material_id": 22,
+   "category_id": 2,
+   "quantity": 30,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 8,
+   "sub_product_id": 8,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 1,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 8,
+   "sub_product_id": 8,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 50,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 70,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 2,
+   "category_id": 2,
+   "quantity": 100,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 3,
+   "category_id": 2,
+   "quantity": 200,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 4,
+   "category_id": 2,
+   "quantity": 46,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 5,
+   "category_id": 2,
+   "quantity": 70,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 6,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "肝和えは30g",
+   "sort_order": 5
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 25,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 6
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 26,
+   "category_id": 2,
+   "quantity": 10,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 7
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 24,
+   "category_id": 2,
+   "quantity": 6,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 8
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 7,
+   "category_id": 2,
+   "quantity": 0,
+   "unit": "Sedikit",
+   "specification": "",
+   "note": "最終添加",
+   "sort_order": 9
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 8,
+   "category_id": 2,
+   "quantity": 3,
+   "unit": "g",
+   "specification": "",
+   "note": "塩辛",
+   "sort_order": 10
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 9,
+   "category_id": 2,
+   "quantity": 16,
+   "unit": "g",
+   "specification": "",
+   "note": "Yuzu",
+   "sort_order": 11
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 10,
+   "category_id": 2,
+   "quantity": 16,
+   "unit": "g",
+   "specification": "",
+   "note": "Yuzu",
+   "sort_order": 12
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 11,
+   "category_id": 2,
+   "quantity": 130,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 13
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 12,
+   "category_id": 2,
+   "quantity": 8,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 14
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 27,
+   "category_id": 2,
+   "quantity": 70,
+   "unit": "g",
+   "specification": "",
+   "note": "Wasabi",
+   "sort_order": 15
+  },
+  {
+   "product_id": 9,
+   "sub_product_id": 9,
+   "material_id": 28,
+   "category_id": 2,
+   "quantity": 590,
+   "unit": "g",
+   "specification": "",
+   "note": "あん肝和え",
+   "sort_order": 16
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 29,
+   "category_id": 2,
+   "quantity": 240,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 18,
+   "category_id": 2,
+   "quantity": 90,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 30,
+   "category_id": 2,
+   "quantity": 240,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 5,
+   "category_id": 2,
+   "quantity": 60,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 31,
+   "category_id": 2,
+   "quantity": 60,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 5
+  },
+  {
+   "product_id": 10,
+   "sub_product_id": 10,
+   "material_id": 12,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 6
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 29,
+   "category_id": 2,
+   "quantity": 240,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 18,
+   "category_id": 2,
+   "quantity": 90,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 30,
+   "category_id": 2,
+   "quantity": 240,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 5,
+   "category_id": 2,
+   "quantity": 60,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 31,
+   "category_id": 2,
+   "quantity": 60,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 4
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 5
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 12,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 6
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 32,
+   "category_id": 2,
+   "quantity": 300,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 7
+  },
+  {
+   "product_id": 11,
+   "sub_product_id": 11,
+   "material_id": 33,
+   "category_id": 2,
+   "quantity": 30,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 8
+  },
+  {
+   "product_id": 12,
+   "sub_product_id": 12,
+   "material_id": 34,
+   "category_id": 2,
+   "quantity": 670,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 12,
+   "sub_product_id": 12,
+   "material_id": 35,
+   "category_id": 2,
+   "quantity": 330,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 12,
+   "sub_product_id": 12,
+   "material_id": 12,
+   "category_id": 2,
+   "quantity": 25,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 13,
+   "sub_product_id": 13,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 35,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 13,
+   "sub_product_id": 13,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 800,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 13,
+   "sub_product_id": 13,
+   "material_id": 22,
+   "category_id": 2,
+   "quantity": 400,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 13,
+   "sub_product_id": 13,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 100,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 14,
+   "sub_product_id": 14,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 35,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 14,
+   "sub_product_id": 14,
+   "material_id": 36,
+   "category_id": 2,
+   "quantity": 2700,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 14,
+   "sub_product_id": 14,
+   "material_id": 18,
+   "category_id": 2,
+   "quantity": 2400,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 15,
+   "sub_product_id": 15,
+   "material_id": 21,
+   "category_id": 2,
+   "quantity": 20,
+   "unit": "l",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 15,
+   "sub_product_id": 15,
+   "material_id": 1,
+   "category_id": 2,
+   "quantity": 800,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 15,
+   "sub_product_id": 15,
+   "material_id": 22,
+   "category_id": 2,
+   "quantity": 400,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 2
+  },
+  {
+   "product_id": 15,
+   "sub_product_id": 15,
+   "material_id": 20,
+   "category_id": 2,
+   "quantity": 200,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 3
+  },
+  {
+   "product_id": 16,
+   "sub_product_id": 16,
+   "material_id": 37,
+   "category_id": 2,
+   "quantity": 650,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 0
+  },
+  {
+   "product_id": 16,
+   "sub_product_id": 16,
+   "material_id": 38,
+   "category_id": 2,
+   "quantity": 70,
+   "unit": "g",
+   "specification": "",
+   "note": "",
+   "sort_order": 1
+  },
+  {
+   "product_id": 17,
+   "sub_product_id": 17,
+   "material_id": 39,
+   "category_id": 2,
+   "quantity": 0,
+   "unit": "食塩水8%",
+   "specification": "",
+   "note": "カットBボイル後",
+   "sort_order": 0
+  },
+  {
+   "product_id": 17,
+   "sub_product_id": 17,
+   "material_id": 40,
+   "category_id": 2,
+   "quantity": 0,
+   "unit": "食塩水7%",
+   "specification": "",
+   "note": "ボイル後（要確認）",
+   "sort_order": 1
+  },
+  {
+   "product_id": 18,
+   "sub_product_id": 18,
+   "material_id": 41,
+   "category_id": 2,
+   "quantity": 4,
+   "unit": "%",
+   "specification": "",
+   "note": "1晩",
+   "sort_order": 0
+  }
+ ],
+ "tasks": []
+}

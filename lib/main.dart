@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'db.dart';
 import 'l10n.dart';
@@ -14,7 +18,22 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadPrefs();
   AppDb.I.refreshCats();
+  await _seedRecipes();
   runApp(const ShizaiApp());
+}
+
+/// Sekali saja: memasukkan resep awal (mode gabung, data lama tidak disentuh).
+Future<void> _seedRecipes() async {
+  const key = 'seed_recipes_v1';
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(key) ?? false) return;
+    final raw = await rootBundle.loadString('assets/seed/resep_awal.json');
+    await AppDb.I.importAll(jsonDecode(raw) as Map, replace: false);
+    await prefs.setBool(key, true);
+  } catch (_) {
+    // Gagal tidak menghalangi app; resep bisa diimpor manual dari Pengaturan.
+  }
 }
 
 class ShizaiApp extends StatefulWidget {
