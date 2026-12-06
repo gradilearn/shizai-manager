@@ -1,7 +1,7 @@
 name: shizai_manager
 description: キロクマップ - database referensi kebutuhan material produksi (BOM), offline.
 publish_to: 'none'
-version: 1.8.2+15
+version: 1.8.3+16
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

@@ -16,7 +16,7 @@ const _productCols = [
   'kind',
 ];
 const _subCols = ['name', 'sort_order', 'created_at'];
-const _matCols = ['name', 'code', 'default_unit'];
+const _matCols = ['name', 'code', 'default_unit', 'romaji'];
 const _pmCols = [
   'quantity',
   'unit',
@@ -46,7 +46,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'shizai_manager.db');
     return openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -81,7 +81,8 @@ CREATE TABLE materials(
   code TEXT NOT NULL DEFAULT '',
   category_id INTEGER NOT NULL REFERENCES categories(id),
   default_unit TEXT NOT NULL DEFAULT '',
-  sort_order INTEGER NOT NULL DEFAULT 0
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  romaji TEXT NOT NULL DEFAULT ''
 )''');
         await _createV3Tables(d);
         await d.execute('''
@@ -171,6 +172,11 @@ UPDATE product_materials SET sub_product_id =
           await d.execute(
               'ALTER TABLE products ADD COLUMN kind INTEGER NOT NULL DEFAULT 0');
           await d.execute('ALTER TABLE products ADD COLUMN recipe_id INTEGER');
+        }
+        if (from < 7) {
+          // Tulisan romaji untuk nama bahan (tampil saat resep dibalik).
+          await d.execute(
+              "ALTER TABLE materials ADD COLUMN romaji TEXT NOT NULL DEFAULT ''");
         }
       },
     );
@@ -501,7 +507,7 @@ FROM product_materials WHERE sub_product_id = ?''', [productId, nid, subId]);
   Future<List<Rec>> getItems(int subId) async {
     final d = await db;
     return d.rawQuery('''
-SELECT pm.*, m.name AS name, m.code AS code
+SELECT pm.*, m.name AS name, m.code AS code, m.romaji AS romaji
 FROM product_materials pm JOIN materials m ON m.id = pm.material_id
 WHERE pm.sub_product_id = ? ORDER BY pm.sort_order, pm.id''', [subId]);
   }
@@ -586,6 +592,18 @@ WHERE pm.sub_product_id = ? ORDER BY pm.sort_order, pm.id''', [subId]);
     return names.take(8).toList();
   }
 
+  /// Menghapus resep bawaan versi lama (nama persis sama, belum dipakai produk)
+  /// sebelum resep bawaan yang diperbarui diimpor.
+  Future<void> removeSeedRecipes(List<String> names) async {
+    final d = await db;
+    for (final n in names) {
+      await d.rawDelete('''
+DELETE FROM products WHERE kind = 1 AND name = ?
+  AND id NOT IN (SELECT recipe_id FROM products WHERE recipe_id IS NOT NULL)''',
+          [n]);
+    }
+  }
+
   Future<List<Rec>> listMaterials(String q) async {
     final d = await db;
     final like = '%${q.trim()}%';
@@ -594,16 +612,18 @@ SELECT m.*, (SELECT COUNT(DISTINCT pm.product_id) FROM product_materials pm WHER
 FROM materials m WHERE m.name LIKE ?1 ORDER BY m.sort_order, m.name COLLATE NOCASE''', [like]);
   }
 
-  Future<String?> saveMaterial({int? id, required String name}) async {
+  Future<String?> saveMaterial(
+      {int? id, required String name, String romaji = ''}) async {
     final d = await db;
     final dup = await d.query('materials',
         where: 'LOWER(name) = LOWER(?) AND id <> ?',
         whereArgs: [name.trim(), id ?? -1]);
     if (dup.isNotEmpty) return 'err_mat_dup';
     if (id == null) {
-      await d.insert('materials', {'name': name.trim(), 'category_id': 1});
+      await d.insert('materials',
+          {'name': name.trim(), 'romaji': romaji.trim(), 'category_id': 1});
     } else {
-      await d.update('materials', {'name': name.trim()},
+      await d.update('materials', {'name': name.trim(), 'romaji': romaji.trim()},
           where: 'id = ?', whereArgs: [id]);
     }
     return null;
@@ -940,12 +960,20 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
             where: 'LOWER(name) = LOWER(?)',
             whereArgs: [s(m['name'])],
             limit: 1);
-        matMap[toInt(m['id'])] = found.isNotEmpty
-            ? toInt(found.first['id'])
-            : await txn.insert('materials', {
-                ..._pick(m, _matCols),
-                'category_id': mapCat(m['category_id']),
-              });
+        if (found.isNotEmpty) {
+          final fid = toInt(found.first['id']);
+          matMap[toInt(m['id'])] = fid;
+          // Isi romaji bila di data lama masih kosong.
+          if (s(found.first['romaji']).isEmpty && s(m['romaji']).isNotEmpty) {
+            await txn.update('materials', {'romaji': s(m['romaji'])},
+                where: 'id = ?', whereArgs: [fid]);
+          }
+        } else {
+          matMap[toInt(m['id'])] = await txn.insert('materials', {
+            ..._pick(m, _matCols),
+            'category_id': mapCat(m['category_id']),
+          });
+        }
       }
       final prodMap = <int, int>{};
       for (final pr in prods) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -24,6 +26,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   List<Rec> _recipeItems = [];
   List<Rec> _users = []; // produk yang memakai resep ini
   bool _loaded = false;
+  final _pc = PageController();
+  int _pageNo = 0;
 
   @override
   void initState() {
@@ -38,6 +42,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   void dispose() {
     dataVersion.removeListener(_load);
     catsNotifier.removeListener(_refresh);
+    _pc.dispose();
     super.dispose();
   }
 
@@ -148,14 +153,71 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       ),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : _flip(),
+    );
+  }
+
+  /// Dua halaman (日本語 / Romaji) yang berputar seperti membalik kartu saat digeser.
+  Widget _flip() {
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < 2; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                label: Text(tr(i == 0 ? 'page_jp' : 'page_romaji')),
+                selected: _pageNo == i,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => _pc.animateToPage(i,
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeInOut),
+              ),
+            ),
+        ]),
+      ),
+      Expanded(
+        child: PageView.builder(
+          controller: _pc,
+          itemCount: 2,
+          onPageChanged: (i) => setState(() => _pageNo = i),
+          itemBuilder: (_, i) => AnimatedBuilder(
+            animation: _pc,
+            builder: (_, child) {
+              var v = 0.0;
+              if (_pc.hasClients && _pc.position.haveDimensions) {
+                v = (_pc.page ?? i.toDouble()) - i;
+              } else {
+                v = (_pageNo - i).toDouble();
+              }
+              final a = v.clamp(-1.0, 1.0) * math.pi / 2;
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0012)
+                  ..rotateY(a),
+                child: child,
+              );
+            },
+            child: _page(i == 1),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _page(bool romaji) {
+    final pr = _p!;
+    return ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 AppCard(
                   padding: const EdgeInsets.all(16),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     ProductPhoto(
-                        path: pr!['photo_path'] as String?,
+                        path: pr['photo_path'] as String?,
                         size: 104,
                         recipe: _isRecipe),
                     const SizedBox(width: 16),
@@ -209,11 +271,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   const SizedBox(height: 10),
                   for (final c in cats)
                     if (_of(c.id, _recipeItems).isNotEmpty)
-                      _section(c, _of(c.id, _recipeItems), 'r'),
+                      _section(c, _of(c.id, _recipeItems), 'r', romaji),
                   if (_items.isNotEmpty) SectionTitle(tr('own_materials')),
                 ],
                 for (final c in cats)
-                  if (_of(c.id).isNotEmpty) _section(c, _of(c.id), 'p'),
+                  if (_of(c.id).isNotEmpty) _section(c, _of(c.id), 'p', romaji),
                 if (_recipe == null && cats.every((c) => _of(c.id).isEmpty))
                   AppCard(
                     child: SizedBox(
@@ -246,11 +308,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                 ],
               ],
-            ),
-    );
+            );
   }
 
-  Widget _section(CatInfo c, List<Rec> list, String tag) {
+  Widget _section(CatInfo c, List<Rec> list, String tag, bool romaji) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -262,7 +323,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            key: PageStorageKey('sec_${tag}_${c.id}'),
+            key: PageStorageKey('sec_${tag}_${romaji}_${c.id}'),
             initiallyExpanded: list.isNotEmpty,
             leading: Icon(c.icon, color: C.fg),
             title: Text(c.name,
@@ -277,7 +338,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(tr('no_items'), style: TextStyle(color: C.text2)),
                 ),
-              for (final r in list) _itemRow(ItemDraft.fromRow(r)),
+              for (final r in list) _itemRow(ItemDraft.fromRow(r), romaji ? s(r['romaji']) : ''),
             ],
           ),
         ),
@@ -285,13 +346,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _itemRow(ItemDraft d) {
+  Widget _itemRow(ItemDraft d, String alt) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(border: Border(top: BorderSide(color: C.border))),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-          child: Text(d.name,
+          child: Text(alt.isNotEmpty ? alt : d.name,
               style: TextStyle(fontWeight: FontWeight.w600, color: C.text)),
         ),
         const SizedBox(width: 12),

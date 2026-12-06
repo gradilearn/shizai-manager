@@ -5,9 +5,9 @@
  "products": [
   {
    "id": 1,
-   "name": "ふくさし",
+   "name": "Fukusashi",
    "code": "",
-   "japanese_name": "Fuku Sashi",
+   "japanese_name": "ふくさし",
    "category": "",
    "description": "Bumbu fugu sashimi. シリコーン ditambahkan paling akhir (最終添加).",
    "created_at": 1796523216833,
@@ -18,9 +18,9 @@
   },
   {
    "id": 2,
-   "name": "タレ（混ぜご飯用）",
+   "name": "Tare (Mazegohan-you)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "タレ（混ぜご飯用）",
    "category": "",
    "description": "Saus untuk nasi campur. Total 970 g (つゆ 61,9% / 砂糖 28,9% / 食塩 9,3%).",
    "created_at": 1796523216833,
@@ -31,9 +31,9 @@
   },
   {
    "id": 3,
-   "name": "タレ（鍋飯用）",
+   "name": "Tare (Nabemeshi-you)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "タレ（鍋飯用）",
    "category": "",
    "description": "Saus nabe meshi. Total 460 g.",
    "created_at": 1796523216833,
@@ -44,9 +44,9 @@
   },
   {
    "id": 4,
-   "name": "鯖の塩ソボロ味付け",
+   "name": "Saba no Shio Soboro Ajitsuke",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "鯖の塩ソボロ味付け",
    "category": "",
    "description": "Bumbu soboro ikan saba. 飲料1Kに対し (per 1 kg).",
    "created_at": 1796523216833,
@@ -57,9 +57,9 @@
   },
   {
    "id": 5,
-   "name": "生ハム 漬け込み液（10L）",
+   "name": "Namahamu Tsukekomi-eki (10L)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "生ハム 漬け込み液（10L）",
    "category": "",
    "description": "Larutan marinasi ham ikan untuk 10 liter.",
    "created_at": 1796523216833,
@@ -70,9 +70,9 @@
   },
   {
    "id": 6,
-   "name": "生ハム 漬け込み液（40L）",
+   "name": "Namahamu Tsukekomi-eki (40L)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "生ハム 漬け込み液（40L）",
    "category": "",
    "description": "Larutan marinasi ham ikan untuk 40 liter.",
    "created_at": 1796523216833,
@@ -83,9 +83,9 @@
   },
   {
    "id": 7,
-   "name": "たたき 漬け込み液",
+   "name": "Tataki Tsukekomi-eki",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "たたき 漬け込み液",
    "category": "",
    "description": "Marinasi tataki. 一昼夜漬け込み (rendam 1 hari 1 malam).",
    "created_at": 1796523216833,
@@ -96,9 +96,9 @@
   },
   {
    "id": 8,
-   "name": "おつまみふぐ 漬け込み液",
+   "name": "Otsumami Fugu Tsukekomi-eki",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "おつまみふぐ 漬け込み液",
    "category": "",
    "description": "Marinasi camilan fugu. 20分漬け込み (rendam 20 menit).",
    "created_at": 1796523216833,
@@ -109,9 +109,9 @@
   },
   {
    "id": 9,
-   "name": "あんさし",
+   "name": "Ansashi",
    "code": "",
-   "japanese_name": "An Sashi",
+   "japanese_name": "あんさし",
    "category": "",
    "description": "Per 1 kg bahan utama. シリコーン 最終添加 (paling akhir).",
    "created_at": 1796523216833,
@@ -122,9 +122,9 @@
   },
   {
    "id": 10,
-   "name": "（名称不明・要確認）",
+   "name": "Meishou Fumei (Youkakunin)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "（名称不明・要確認）",
    "category": "",
    "description": "Judul terpotong di foto. 原料1Kに対して (per 1 kg bahan baku).",
    "created_at": 1796523216833,
@@ -135,9 +135,9 @@
   },
   {
    "id": 11,
-   "name": "生姜煮",
+   "name": "Shouga-ni",
    "code": "",
-   "japanese_name": "Shoga-ni",
+   "japanese_name": "生姜煮",
    "category": "",
    "description": "Olahan ikan dengan jahe. 原料1Kに対して (per 1 kg bahan baku).",
    "created_at": 1796523216833,
@@ -148,9 +148,9 @@
   },
   {
    "id": 12,
-   "name": "明太子",
+   "name": "Mentaiko",
    "code": "",
-   "japanese_name": "Mentaiko",
+   "japanese_name": "明太子",
    "category": "",
    "description": "原料1Kに対して (per 1 kg bahan baku).",
    "created_at": 1796523216833,
@@ -161,9 +161,9 @@
   },
   {
    "id": 13,
-   "name": "焼ふぐ 3尾（塩味）",
+   "name": "Yaki Fugu 3-bi (Shio-aji)",
    "code": "",
-   "japanese_name": "Yaki Fugu",
+   "japanese_name": "焼ふぐ 3尾（塩味）",
    "category": "",
    "description": "Fugu panggang 3 ekor, rasa asin.",
    "created_at": 1796523216833,
@@ -174,9 +174,9 @@
   },
   {
    "id": 14,
-   "name": "焼ふぐ 3尾（醤油味）",
+   "name": "Yaki Fugu 3-bi (Shouyu-aji)",
    "code": "",
-   "japanese_name": "Yaki Fugu",
+   "japanese_name": "焼ふぐ 3尾（醤油味）",
    "category": "",
    "description": "Fugu panggang 3 ekor, rasa kecap.",
    "created_at": 1796523216833,
@@ -187,9 +187,9 @@
   },
   {
    "id": 15,
-   "name": "串バル 塩／燻製",
+   "name": "Kushibaru Shio / Kunsei",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "串バル 塩／燻製",
    "category": "",
    "description": "Bumbu garam/pengasapan produk tusuk. 串バル醤油は焼ふぐ（醤油味）と同一.",
    "created_at": 1796523216833,
@@ -200,9 +200,9 @@
   },
   {
    "id": 16,
-   "name": "棒寿司用酢飯",
+   "name": "Bouzushi-you Sumeshi",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "棒寿司用酢飯",
    "category": "",
    "description": "無洗米5Kに対し (per 5 kg beras tanpa dicuci).",
    "created_at": 1796523216833,
@@ -213,9 +213,9 @@
   },
   {
    "id": 17,
-   "name": "アヒージョの味付け",
+   "name": "Ahijo no Ajitsuke",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "アヒージョの味付け",
    "category": "",
    "description": "Marinasi 20 menit.",
    "created_at": 1796523216833,
@@ -226,9 +226,9 @@
   },
   {
    "id": 18,
-   "name": "干物（あじ）",
+   "name": "Himono (Aji)",
    "code": "",
-   "japanese_name": "",
+   "japanese_name": "干物（あじ）",
    "category": "",
    "description": "Ikan aji kering. Rendam 1 malam (1晩).",
    "created_at": 1796523216833,
@@ -373,7 +373,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shokuen"
   },
   {
    "id": 2,
@@ -381,7 +382,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shiokara SD"
   },
   {
    "id": 3,
@@ -389,7 +391,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Sorubitoru"
   },
   {
    "id": 4,
@@ -397,7 +400,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Arukooru"
   },
   {
    "id": 5,
@@ -405,7 +409,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Aji Tengu"
   },
   {
    "id": 6,
@@ -413,7 +418,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Nendo Appu"
   },
   {
    "id": 7,
@@ -421,7 +427,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shirikoon"
   },
   {
    "id": 8,
@@ -429,7 +436,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Takanotsume"
   },
   {
    "id": 9,
@@ -437,7 +445,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Yuzu Koshou"
   },
   {
    "id": 10,
@@ -445,7 +454,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Yuzugawa"
   },
   {
    "id": 11,
@@ -453,7 +463,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Uni"
   },
   {
    "id": 12,
@@ -461,7 +472,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Konbu"
   },
   {
    "id": 13,
@@ -469,7 +481,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shaki Wasa"
   },
   {
    "id": 14,
@@ -477,7 +490,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Nama Wasabi"
   },
   {
    "id": 15,
@@ -485,7 +499,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Matsumae"
   },
   {
    "id": 16,
@@ -493,7 +508,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Kazunoko"
   },
   {
    "id": 17,
@@ -501,7 +517,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Tsuyu"
   },
   {
    "id": 18,
@@ -509,7 +526,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Satou"
   },
   {
    "id": 19,
@@ -517,7 +535,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Yu"
   },
   {
    "id": 20,
@@ -525,7 +544,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Koubo Ekisu"
   },
   {
    "id": 21,
@@ -533,7 +553,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Mizu"
   },
   {
    "id": 22,
@@ -541,7 +562,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Gyoshou"
   },
   {
    "id": 23,
@@ -549,7 +571,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Kari Beesu"
   },
   {
    "id": 24,
@@ -557,7 +580,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "HA Furesshu"
   },
   {
    "id": 25,
@@ -565,7 +589,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shouyu (Tsuyu)"
   },
   {
    "id": 26,
@@ -573,7 +598,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Kanzuri"
   },
   {
    "id": 27,
@@ -581,7 +607,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Kuki Wasabi"
   },
   {
    "id": 28,
@@ -589,7 +616,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Ponzu Ankimo"
   },
   {
    "id": 29,
@@ -597,7 +625,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Usukuchi Shouyu"
   },
   {
    "id": 30,
@@ -605,7 +634,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Origotoosu"
   },
   {
    "id": 31,
@@ -613,7 +643,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Ryouri Shu"
   },
   {
    "id": 32,
@@ -621,7 +652,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shouga"
   },
   {
    "id": 33,
@@ -629,7 +661,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Goma"
   },
   {
    "id": 34,
@@ -637,7 +670,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Karami Choumieki"
   },
   {
    "id": 35,
@@ -645,7 +679,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Barako"
   },
   {
    "id": 36,
@@ -653,7 +688,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Oigatsuo Tsuyu"
   },
   {
    "id": 37,
@@ -661,7 +697,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Choumisu"
   },
   {
    "id": 38,
@@ -669,7 +706,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Irigoma"
   },
   {
    "id": 39,
@@ -677,7 +715,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Fugu"
   },
   {
    "id": 40,
@@ -685,7 +724,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Ankou"
   },
   {
    "id": 41,
@@ -693,7 +733,8 @@
    "code": "",
    "category_id": 2,
    "default_unit": "",
-   "sort_order": 0
+   "sort_order": 0,
+   "romaji": "Shokuen-sui"
   }
  ],
  "product_materials": [
@@ -1754,5 +1795,25 @@
    "sort_order": 0
   }
  ],
- "tasks": []
+ "tasks": [],
+ "replaces": [
+  "ふくさし",
+  "タレ（混ぜご飯用）",
+  "タレ（鍋飯用）",
+  "鯖の塩ソボロ味付け",
+  "生ハム 漬け込み液（10L）",
+  "生ハム 漬け込み液（40L）",
+  "たたき 漬け込み液",
+  "おつまみふぐ 漬け込み液",
+  "あんさし",
+  "（名称不明・要確認）",
+  "生姜煮",
+  "明太子",
+  "焼ふぐ 3尾（塩味）",
+  "焼ふぐ 3尾（醤油味）",
+  "串バル 塩／燻製",
+  "棒寿司用酢飯",
+  "アヒージョの味付け",
+  "干物（あじ）"
+ ]
 }

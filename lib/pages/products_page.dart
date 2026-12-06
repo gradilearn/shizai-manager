@@ -131,6 +131,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
   Future<void> _editMaterial([Rec? m]) async {
     final name = TextEditingController(text: s(m?['name']));
+    final romaji = TextEditingController(text: s(m?['romaji']));
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(
       context: context,
@@ -139,14 +140,22 @@ class _ProductsPageState extends State<ProductsPage> {
         content: SingleChildScrollView(
           child: Form(
             key: key,
-            child: TextFormField(
-              controller: name,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: tr('material_name')),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? tr('required') : null,
-            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextFormField(
+                controller: name,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: tr('material_name')),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? tr('required') : null,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: romaji,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: tr('material_romaji')),
+              ),
+            ]),
           ),
         ),
         actions: [
@@ -163,9 +172,12 @@ class _ProductsPageState extends State<ProductsPage> {
     );
     if (ok == true) {
       final err = await AppDb.I.saveMaterial(
-          id: m == null ? null : toInt(m['id']), name: name.text);
+          id: m == null ? null : toInt(m['id']),
+          name: name.text,
+          romaji: romaji.text);
       if (!mounted) {
         name.dispose();
+        romaji.dispose();
         return;
       }
       if (err != null) {
@@ -176,6 +188,7 @@ class _ProductsPageState extends State<ProductsPage> {
       }
     }
     name.dispose();
+    romaji.dispose();
   }
 
   Future<void> _deleteMaterial(Rec m) async {

@@ -24,12 +24,15 @@ Future<void> main() async {
 
 /// Sekali saja: memasukkan resep awal (mode gabung, data lama tidak disentuh).
 Future<void> _seedRecipes() async {
-  const key = 'seed_recipes_v1';
+  const key = 'seed_recipes_v2'; // v2: nama resep romaji + nama Jepang
   try {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(key) ?? false) return;
     final raw = await rootBundle.loadString('assets/seed/resep_awal.json');
-    await AppDb.I.importAll(jsonDecode(raw) as Map, replace: false);
+    final data = jsonDecode(raw) as Map;
+    final old = (data['replaces'] as List?)?.cast<String>() ?? <String>[];
+    await AppDb.I.removeSeedRecipes(old);
+    await AppDb.I.importAll(data, replace: false);
     await prefs.setBool(key, true);
   } catch (_) {
     // Gagal tidak menghalangi app; resep bisa diimpor manual dari Pengaturan.
