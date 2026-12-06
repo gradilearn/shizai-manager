@@ -20,6 +20,9 @@ class ProductDetailPage extends StatefulWidget {
 class _ProductDetailPageState extends State<ProductDetailPage> {
   Rec? _p;
   List<Rec> _items = [];
+  Rec? _recipe; // resep yang dipakai produk ini
+  List<Rec> _recipeItems = [];
+  List<Rec> _users = []; // produk yang memakai resep ini
   bool _loaded = false;
 
   @override
@@ -50,24 +53,43 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       return;
     }
     final items = await AppDb.I.getItems(await AppDb.I.subOf(widget.id));
+    Rec? recipe;
+    var recipeItems = <Rec>[];
+    var users = <Rec>[];
+    if (toInt(pr['kind']) == 1) {
+      users = await AppDb.I.productsOfRecipe(widget.id);
+    } else if (pr['recipe_id'] != null) {
+      recipe = await AppDb.I.getProduct(toInt(pr['recipe_id']));
+      if (recipe != null) {
+        recipeItems =
+            await AppDb.I.getItems(await AppDb.I.subOf(toInt(recipe['id'])));
+      }
+    }
     if (!mounted) return;
     setState(() {
       _p = pr;
       _items = items;
+      _recipe = recipe;
+      _recipeItems = recipeItems;
+      _users = users;
       _loaded = true;
     });
   }
 
-  List<Rec> _of(int catId) =>
-      _items.where((e) => toInt(e['category_id']) == catId).toList();
+  bool get _isRecipe => _p != null && toInt(_p!['kind']) == 1;
+
+  List<Rec> _of(int catId, [List<Rec>? src]) => (src ?? _items)
+      .where((e) => toInt(e['category_id']) == catId)
+      .toList();
 
   String _shareText() {
     final b = StringBuffer(s(_p!['name']));
     final jp = s(_p!['japanese_name']);
     if (jp.isNotEmpty) b.write(' ($jp)');
     b.writeln();
+    if (_recipe != null) b.writeln('${tr('recipe')}: ${s(_recipe!['name'])}');
     for (final c in cats) {
-      final list = _of(c.id);
+      final list = [..._of(c.id, _recipeItems), ..._of(c.id)];
       if (list.isEmpty) continue;
       b.writeln('\n${c.name}');
       for (final it in list) {
@@ -82,8 +104,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   Future<void> _delete() async {
     final ok = await confirm(context,
-        title: tr('delete_product'),
-        message: tr('delete_product_msg', [s(_p!['name'])]),
+        title: tr(_isRecipe ? 'delete_recipe' : 'delete_product'),
+        message: tr(_isRecipe ? 'delete_recipe_msg' : 'delete_product_msg',
+            [s(_p!['name'])]),
         ok: tr('delete'),
         danger: true);
     if (!ok) return;
@@ -101,7 +124,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     final pr = _p;
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('product_detail')),
+        title: Text(tr(_isRecipe ? 'recipe_detail' : 'product_detail')),
         actions: [
           if (_loaded) ...[
             IconButton(
@@ -131,7 +154,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 AppCard(
                   padding: const EdgeInsets.all(16),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    ProductPhoto(path: pr!['photo_path'] as String?, size: 104),
+                    ProductPhoto(
+                        path: pr!['photo_path'] as String?,
+                        size: 104,
+                        recipe: _isRecipe),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -155,15 +181,60 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ]),
                 ),
                 const SizedBox(height: 14),
+                if (_recipe != null) ...[
+                  AppCard(
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                ProductDetailPage(id: toInt(_recipe!['id'])))),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    child: Row(children: [
+                      Icon(Icons.menu_book_outlined, color: C.fg),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(tr('recipe_field'),
+                                  style: TextStyle(color: C.text2, fontSize: 12)),
+                              Text(s(_recipe!['name']),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w700, color: C.text)),
+                            ]),
+                      ),
+                      Icon(Icons.chevron_right, color: C.text2),
+                    ]),
+                  ),
+                  const SizedBox(height: 10),
+                  for (final c in cats)
+                    if (_of(c.id, _recipeItems).isNotEmpty)
+                      _section(c, _of(c.id, _recipeItems), 'r'),
+                  if (_items.isNotEmpty) SectionTitle(tr('own_materials')),
+                ],
                 for (final c in cats)
-                  if (_of(c.id).isNotEmpty) _section(c),
-                if (cats.every((c) => _of(c.id).isEmpty))
+                  if (_of(c.id).isNotEmpty) _section(c, _of(c.id), 'p'),
+                if (_recipe == null && cats.every((c) => _of(c.id).isEmpty))
                   AppCard(
                     child: SizedBox(
                       width: double.infinity,
                       child: Text(tr('no_items'), style: TextStyle(color: C.text2)),
                     ),
                   ),
+                if (_isRecipe && _users.isNotEmpty) ...[
+                  SectionTitle(tr('used_by_products')),
+                  for (final u in _users)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ProductCard(
+                          row: u,
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      ProductDetailPage(id: toInt(u['id']))))),
+                    ),
+                ],
                 if (s(pr['description']).isNotEmpty) ...[
                   SectionTitle(tr('note')),
                   AppCard(
@@ -179,8 +250,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _section(CatInfo c) {
-    final list = _of(c.id);
+  Widget _section(CatInfo c, List<Rec> list, String tag) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -192,7 +262,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            key: PageStorageKey('sec_${c.id}'),
+            key: PageStorageKey('sec_${tag}_${c.id}'),
             initiallyExpanded: list.isNotEmpty,
             leading: Icon(c.icon, color: C.fg),
             title: Text(c.name,

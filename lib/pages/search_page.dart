@@ -20,7 +20,7 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final _ctrl = TextEditingController();
   Timer? _debounce;
-  List<Rec> _mats = [], _prods = [];
+  List<Rec> _mats = [], _prods = [], _recipes = [];
   String _q = '';
 
   @override
@@ -50,17 +50,19 @@ class _SearchPageState extends State<SearchPage> {
           _q = '';
           _mats = [];
           _prods = [];
+          _recipes = [];
         });
       }
       return;
     }
     final m = await AppDb.I.searchMaterials(q);
-    final p = await AppDb.I.listProducts(q);
+    final all = await AppDb.I.listProducts(q);
     if (!mounted || _ctrl.text.trim() != q) return;
     setState(() {
       _q = q;
       _mats = m;
-      _prods = p;
+      _prods = all.where((r) => toInt(r['kind']) == 0).toList();
+      _recipes = all.where((r) => toInt(r['kind']) == 1).toList();
     });
   }
 
@@ -69,7 +71,10 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final empty = _q.isNotEmpty && _mats.isEmpty && _prods.isEmpty;
+    final empty = _q.isNotEmpty &&
+        _mats.isEmpty &&
+        _prods.isEmpty &&
+        _recipes.isEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(tr('search'))),
       body: Column(children: [
@@ -93,6 +98,13 @@ class _SearchPageState extends State<SearchPage> {
                         for (final m in _mats) _materialCard(m),
                         if (_prods.isNotEmpty) SectionTitle(tr('products_n', ['${_prods.length}'])),
                         for (final r in _prods)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductCard(
+                                row: r, onTap: () => _openProduct(toInt(r['id']))),
+                          ),
+                        if (_recipes.isNotEmpty) SectionTitle(tr('recipes_n', ['${_recipes.length}'])),
+                        for (final r in _recipes)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: ProductCard(
@@ -132,9 +144,19 @@ class _SearchPageState extends State<SearchPage> {
                       border: Border(top: BorderSide(color: C.border))),
                   child: Row(children: [
                     Expanded(
-                      child: Text(s(u['product_name']),
-                          style: TextStyle(
-                              fontWeight: FontWeight.w500, color: C.text)),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s(u['product_name']),
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w500, color: C.text)),
+                            if (toInt(u['kind']) == 1)
+                              Text(tr('recipe'),
+                                  style: TextStyle(color: C.text2, fontSize: 12))
+                            else if (s(u['via']).isNotEmpty)
+                              Text(tr('via_recipe', [s(u['via'])]),
+                                  style: TextStyle(color: C.text2, fontSize: 12)),
+                          ]),
                     ),
                     Text(
                         '${fmtQty(toDbl(u['quantity']))}${s(u['unit']).isEmpty ? '' : ' ${s(u['unit'])}'}',

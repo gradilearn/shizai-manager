@@ -16,8 +16,9 @@ import '../widgets.dart';
 /// Form produk: foto + nama, lalu bahan per bagian (mis. CHOUMIEKI / SHIZAI)
 /// dan catatan. Baris bahan bisa diseret untuk mengubah urutan.
 class ProductFormPage extends StatefulWidget {
-  const ProductFormPage({super.key, this.productId});
+  const ProductFormPage({super.key, this.productId, this.kind = 0});
   final int? productId;
+  final int kind; // 0 = produk, 1 = resep (dipakai saat membuat baru)
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
 }
@@ -36,8 +37,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+  late int _kind = widget.kind;
+  int? _recipeId;
+  String _recipeName = '';
 
   bool get _isEdit => widget.productId != null;
+  bool get _isRecipe => _kind == 1;
 
   @override
   void initState() {
@@ -75,6 +80,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         _desc.text = s(pr['description']);
         _photo = pr['photo_path'] as String?;
         _oldPhoto = _photo;
+        _kind = toInt(pr['kind']);
+        if (pr['recipe_id'] != null) _recipeId = toInt(pr['recipe_id']);
       }
       final sid = await AppDb.I.subOf(widget.productId!);
       for (final r in await AppDb.I.getItems(sid)) {
@@ -87,6 +94,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
           _rows[d.categoryId]!.clear();
         }
         _rows[d.categoryId]!.add(d);
+      }
+    }
+    if (_recipeId != null) {
+      final r = await AppDb.I.getProduct(_recipeId!);
+      if (r == null) {
+        _recipeId = null;
+      } else {
+        _recipeName = s(r['name']);
       }
     }
     // Setiap bagian minimal punya satu baris kosong siap diisi.
@@ -239,6 +254,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
           'name': _name.text.trim(),
           'japanese_name': _jp.text.trim(),
           'description': _desc.text.trim(),
+          'kind': _kind,
+          'recipe_id': _isRecipe ? null : _recipeId,
         },
         id: widget.productId,
         photoPath: _photo,
@@ -307,6 +324,66 @@ class _ProductFormPageState extends State<ProductFormPage> {
       ]),
     );
   }
+
+  Future<void> _pickRecipe() async {
+    final list = await AppDb.I.listProducts('', kind: 1);
+    if (!mounted) return;
+    final res = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(tr('pick_recipe')),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 0),
+            child: Text(tr('no_recipe'), style: TextStyle(color: C.text2)),
+          ),
+          for (final r in list)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, toInt(r['id'])),
+              child: Text(s(r['name']),
+                  style: TextStyle(
+                      fontWeight: toInt(r['id']) == _recipeId
+                          ? FontWeight.w800
+                          : FontWeight.w500)),
+            ),
+        ],
+      ),
+    );
+    if (res == null) return;
+    setState(() {
+      _dirty = true;
+      if (res == 0) {
+        _recipeId = null;
+        _recipeName = '';
+      } else {
+        _recipeId = res;
+        _recipeName =
+            s(list.firstWhere((r) => toInt(r['id']) == res)['name']);
+      }
+    });
+  }
+
+  Widget _recipeTile() => AppCard(
+        onTap: _pickRecipe,
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(children: [
+          Icon(Icons.menu_book_outlined, color: C.fg),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('recipe_field'),
+                  style: TextStyle(color: C.text2, fontSize: 12)),
+              Text(_recipeId == null ? tr('no_recipe') : _recipeName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: _recipeId == null ? C.text2 : C.text)),
+            ]),
+          ),
+          Icon(Icons.chevron_right, color: C.text2),
+        ]),
+      );
 
   Widget _categoryCard(CatInfo c) {
     final list = _listOf(c.id);
@@ -428,7 +505,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEdit ? tr('edit_product') : tr('new_product')),
+          title: Text(_isRecipe
+              ? (_isEdit ? tr('edit_recipe') : tr('new_recipe'))
+              : (_isEdit ? tr('edit_product') : tr('new_product'))),
           actions: [
             TextButton(
               onPressed: _saving ? null : _save,
@@ -461,7 +540,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 minLines: 1,
                                 maxLines: 2,
                                 decoration:
-                                    InputDecoration(labelText: tr('product_name')),
+                                    InputDecoration(
+                                    labelText: tr(_isRecipe ? 'recipe_name' : 'product_name')),
                                 validator: (v) => (v == null || v.trim().isEmpty)
                                     ? tr('name_required')
                                     : null,
@@ -478,6 +558,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       ]),
                     ),
                     const SizedBox(height: 14),
+                    if (!_isRecipe) ...[
+                      _recipeTile(),
+                      const SizedBox(height: 14),
+                    ],
                     ValueListenableBuilder<List<CatInfo>>(
                       valueListenable: catsNotifier,
                       builder: (_, list, __) => Column(

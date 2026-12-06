@@ -19,7 +19,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _search = TextEditingController();
   final _focus = FocusNode();
-  int _products = 0, _materials = 0;
+  int _products = 0, _recipes = 0, _materials = 0;
   List<Rec> _opened = [];
   String _name = '';
 
@@ -48,6 +48,7 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     setState(() {
       _products = c.products;
+      _recipes = c.recipes;
       _materials = c.materials;
       _opened = o;
       _name = name;
@@ -96,7 +97,7 @@ class _HomePageState extends State<HomePage> {
           for (final r in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: ProductCard(row: r, onTap: () => _open(r)),
+              child: ProductCard(row: r, onTap: () => _open(r), showKind: true),
             ),
       ]);
 
@@ -190,7 +191,9 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _stat(Icons.inventory_2_outlined, tr('stat_products'), _products),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
+                  _stat(Icons.menu_book_outlined, tr('stat_recipes'), _recipes),
+                  const SizedBox(width: 8),
                   _stat(Icons.layers_outlined, tr('stat_materials'), _materials),
                 ]),
                 _list(tr('recent_opened'), _opened, tr('recent_opened_empty')),

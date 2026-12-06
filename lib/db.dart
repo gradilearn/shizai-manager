@@ -13,6 +13,7 @@ const _productCols = [
   'description',
   'created_at',
   'last_opened_at',
+  'kind',
 ];
 const _subCols = ['name', 'sort_order', 'created_at'];
 const _matCols = ['name', 'code', 'default_unit'];
@@ -45,7 +46,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'shizai_manager.db');
     return openDatabase(
       path,
-      version: 5,
+      version: 6,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -69,7 +70,9 @@ CREATE TABLE products(
   photo_path TEXT,
   created_at INTEGER NOT NULL,
   last_opened_at INTEGER,
-  sort_order INTEGER NOT NULL DEFAULT 0
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  kind INTEGER NOT NULL DEFAULT 0,
+  recipe_id INTEGER
 )''');
         await d.execute('''
 CREATE TABLE materials(
@@ -162,6 +165,13 @@ UPDATE product_materials SET sub_product_id =
             }
           }
         }
+        if (from < 6) {
+          // Resep dipisah dari produk: kind 0 = produk, 1 = resep.
+          // Produk menautkan satu resep lewat recipe_id.
+          await d.execute(
+              'ALTER TABLE products ADD COLUMN kind INTEGER NOT NULL DEFAULT 0');
+          await d.execute('ALTER TABLE products ADD COLUMN recipe_id INTEGER');
+        }
       },
     );
   }
@@ -252,13 +262,24 @@ CREATE TABLE tasks(
   static const _itemCount =
       '(SELECT COUNT(*) FROM product_materials pm WHERE pm.product_id = p.id) AS item_count';
 
-  Future<List<Rec>> listProducts(String q) async {
+  /// kind: 0 = produk, 1 = resep, null = keduanya.
+  Future<List<Rec>> listProducts(String q, {int? kind}) async {
     final d = await db;
     final like = '%${q.trim()}%';
     return d.rawQuery('''
 SELECT p.*, $_itemCount FROM products p
-WHERE p.name LIKE ?1 OR p.japanese_name LIKE ?1
+WHERE (p.name LIKE ?1 OR p.japanese_name LIKE ?1)
+  ${kind == null ? '' : 'AND p.kind = $kind'}
 ORDER BY p.sort_order, p.name COLLATE NOCASE''', [like]);
+  }
+
+  /// Produk yang memakai resep tertentu.
+  Future<List<Rec>> productsOfRecipe(int recipeId) async {
+    final d = await db;
+    return d.rawQuery('''
+SELECT p.*, $_itemCount FROM products p
+WHERE p.recipe_id = ? AND p.kind = 0
+ORDER BY p.sort_order, p.name COLLATE NOCASE''', [recipeId]);
   }
 
   /// Menyimpan urutan manual. Nomor dimulai dari 1; item baru (0) tampil paling atas.
@@ -285,15 +306,18 @@ SELECT p.*, $_itemCount FROM products p
 WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
   }
 
-  Future<({int products, int materials})> counts() async {
+  Future<({int products, int recipes, int materials})> counts() async {
     final d = await db;
     final a = Sqflite.firstIntValue(
-            await d.rawQuery('SELECT COUNT(*) FROM products')) ??
+            await d.rawQuery('SELECT COUNT(*) FROM products WHERE kind = 0')) ??
+        0;
+    final r = Sqflite.firstIntValue(
+            await d.rawQuery('SELECT COUNT(*) FROM products WHERE kind = 1')) ??
         0;
     final b = Sqflite.firstIntValue(
             await d.rawQuery('SELECT COUNT(*) FROM materials')) ??
         0;
-    return (products: a, materials: b);
+    return (products: a, recipes: r, materials: b);
   }
 
   Future<Rec?> getProduct(int id) async {
@@ -339,6 +363,8 @@ WHERE p.last_opened_at IS NOT NULL ORDER BY p.last_opened_at DESC LIMIT 5''');
     final d = await db;
     final r = await d.query('products',
         columns: ['photo_path'], where: 'id = ?', whereArgs: [id]);
+    await d.update('products', {'recipe_id': null},
+        where: 'recipe_id = ?', whereArgs: [id]);
     await d.delete('products', where: 'id = ?', whereArgs: [id]);
     final path = r.isEmpty ? null : r.first['photo_path'] as String?;
     if (path != null && await photoShared(path, id)) return null;
@@ -456,6 +482,8 @@ FROM product_materials WHERE sub_product_id = ?''', [productId, nid, subId]);
         'japanese_name': s(r['japanese_name']),
         'category': s(r['category']),
         'description': s(r['description']),
+        'kind': toInt(r['kind']),
+        'recipe_id': r['recipe_id'],
         'created_at': DateTime.now().millisecondsSinceEpoch,
       });
       final subs = await txn.query('sub_products',
@@ -604,13 +632,33 @@ FROM materials m WHERE m.name LIKE ?1 ORDER BY m.sort_order, m.name COLLATE NOCA
     for (final m in mats) {
       final usages = await d.rawQuery('''
 SELECT pm.quantity, pm.unit, p.id AS product_id, p.name AS product_name,
-       sp.id AS sub_id, sp.name AS sub_name
+       p.kind AS kind, sp.id AS sub_id, sp.name AS sub_name
 FROM product_materials pm
 JOIN sub_products sp ON sp.id = pm.sub_product_id
 JOIN products p ON p.id = sp.product_id
 WHERE pm.material_id = ?
 ORDER BY p.name COLLATE NOCASE, sp.name COLLATE NOCASE''', [m['id']]);
-      out.add({...m, 'usages': usages});
+      // Produk yang memakai resep ikut dihitung sebagai pemakai bahan ini.
+      final all = <Rec>[];
+      for (final u in usages) {
+        all.add(u);
+        if (toInt(u['kind']) == 1) {
+          final prods = await d.rawQuery(
+              'SELECT id, name FROM products WHERE recipe_id = ? AND kind = 0 ORDER BY name COLLATE NOCASE',
+              [u['product_id']]);
+          for (final pr in prods) {
+            all.add({
+              'quantity': u['quantity'],
+              'unit': u['unit'],
+              'product_id': pr['id'],
+              'product_name': pr['name'],
+              'kind': 0,
+              'via': u['product_name'],
+            });
+          }
+        }
+      }
+      out.add({...m, 'usages': all});
     }
     return out;
   }
@@ -848,6 +896,7 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
             'id': pr['id'],
             'created_at': now,
             'sort_order': toInt(pr['sort_order']),
+            'recipe_id': pr['recipe_id'],
             ..._pick(pr, _productCols)
           });
         }
@@ -904,6 +953,14 @@ WHERE task_date BETWEEN ? AND ? GROUP BY task_date''', [from, to]);
           'created_at': now,
           ..._pick(pr, _productCols),
         });
+      }
+      for (final pr in prods) {
+        final rid = prodMap[toInt(pr['recipe_id'])];
+        final nid = prodMap[toInt(pr['id'])];
+        if (rid != null && nid != null) {
+          await txn.update('products', {'recipe_id': rid},
+              where: 'id = ?', whereArgs: [nid]);
+        }
       }
       final subMap = <int, int>{};
       for (final sp in subs) {

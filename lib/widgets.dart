@@ -201,9 +201,11 @@ Widget rowMenu(
 
 /// Foto produk persegi (atau ikon bila belum ada foto).
 class ProductPhoto extends StatelessWidget {
-  const ProductPhoto({super.key, required this.path, required this.size});
+  const ProductPhoto(
+      {super.key, required this.path, required this.size, this.recipe = false});
   final String? path;
   final double size;
+  final bool recipe;
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +226,7 @@ class ProductPhoto extends StatelessWidget {
         width: size,
         height: size,
         color: C.soft,
-        child: Icon(Icons.inventory_2_outlined,
+        child: Icon(recipe ? Icons.menu_book_outlined : Icons.inventory_2_outlined,
             color: C.fg, size: size * 0.45),
       );
 }
@@ -236,23 +238,32 @@ class ProductCard extends StatelessWidget {
       required this.row,
       required this.onTap,
       this.menu,
-      this.handle});
+      this.handle,
+      this.showKind = false});
   final Map<String, Object?> row;
   final VoidCallback onTap;
   final Widget? menu;
   final Widget? handle; // gagang untuk menggeser urutan
+  final bool showKind; // tampilkan label "Resep" bila baris adalah resep
 
   @override
   Widget build(BuildContext context) {
     final jp = s(row['japanese_name']);
+    final isRecipe = toInt(row['kind']) == 1;
     return AppCard(
       onTap: onTap,
       child: Row(children: [
         if (handle != null) handle!,
-        ProductPhoto(path: row['photo_path'] as String?, size: 52),
+        ProductPhoto(
+            path: row['photo_path'] as String?, size: 52, recipe: isRecipe),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (showKind && isRecipe)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Tag(tr('recipe'), icon: Icons.menu_book_outlined),
+              ),
             Text(s(row['name']),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

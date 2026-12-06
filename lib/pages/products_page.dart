@@ -11,7 +11,7 @@ import '../widgets.dart';
 import 'product_detail_page.dart';
 import 'product_form_page.dart';
 
-/// Tab daftar: filter Produk / Shizai. Urutan item bisa digeser dengan gagang.
+/// Tab daftar: filter Produk / Resep / Shizai. Urutan item bisa digeser dengan gagang.
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
   @override
@@ -21,11 +21,11 @@ class ProductsPage extends StatefulWidget {
 class _ProductsPageState extends State<ProductsPage> {
   final _search = TextEditingController();
   Timer? _debounce;
-  int _mode = 0; // 0 = produk, 1 = shizai
+  int _mode = 0; // 0 = produk, 1 = resep, 2 = shizai
   List<Rec> _rows = [];
   bool _loaded = false;
 
-  bool get _products => _mode == 0;
+  bool get _products => _mode < 2; // produk atau resep
   bool get _filtering => _search.text.trim().isNotEmpty;
 
   @override
@@ -45,7 +45,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
   Future<void> _load() async {
     final r = _products
-        ? await AppDb.I.listProducts(_search.text)
+        ? await AppDb.I.listProducts(_search.text, kind: _mode)
         : await AppDb.I.listMaterials(_search.text);
     if (!mounted) return;
     setState(() {
@@ -95,8 +95,8 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _addProduct() async {
-    final id = await Navigator.push<int>(
-        context, MaterialPageRoute(builder: (_) => const ProductFormPage()));
+    final id = await Navigator.push<int>(context,
+        MaterialPageRoute(builder: (_) => ProductFormPage(kind: _mode)));
     if (id != null && mounted) _openDetail(id);
   }
 
@@ -114,9 +114,10 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _deleteProduct(Rec r) async {
+    final recipe = toInt(r['kind']) == 1;
     final ok = await confirm(context,
-        title: tr('delete_product'),
-        message: tr('delete_product_msg', [s(r['name'])]),
+        title: tr(recipe ? 'delete_recipe' : 'delete_product'),
+        message: tr(recipe ? 'delete_recipe_msg' : 'delete_product_msg', [s(r['name'])]),
         ok: tr('delete'),
         danger: true);
     if (!ok) return;
@@ -260,7 +261,11 @@ class _ProductsPageState extends State<ProductsPage> {
       appBar: AppBar(title: Text(tr('tab_products'))),
       floatingActionButton: FloatingActionButton(
         onPressed: _products ? _addProduct : () => _editMaterial(),
-        tooltip: _products ? tr('new_product') : tr('new_material'),
+        tooltip: _mode == 0
+            ? tr('new_product')
+            : _mode == 1
+                ? tr('new_recipe')
+                : tr('new_material'),
         child: const Icon(Icons.add),
       ),
       body: Column(children: [
@@ -272,7 +277,8 @@ class _ProductsPageState extends State<ProductsPage> {
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(value: 0, label: Text(tr('filter_products'))),
-                ButtonSegment(value: 1, label: Text(tr('filter_materials'))),
+                ButtonSegment(value: 1, label: Text(tr('filter_recipes'))),
+                ButtonSegment(value: 2, label: Text(tr('filter_materials'))),
               ],
               selected: {_mode},
               onSelectionChanged: (v) => _setMode(v.first),
@@ -290,9 +296,15 @@ class _ProductsPageState extends State<ProductsPage> {
               : _rows.isEmpty
                   ? (_products
                       ? EmptyState(
-                          Icons.inventory_2_outlined,
-                          _filtering ? tr('not_found') : tr('no_products'),
-                          subtitle: _filtering ? null : tr('no_products_hint'))
+                          _mode == 1
+                              ? Icons.menu_book_outlined
+                              : Icons.inventory_2_outlined,
+                          _filtering
+                              ? tr('not_found')
+                              : tr(_mode == 1 ? 'no_recipes' : 'no_products'),
+                          subtitle: _filtering
+                              ? null
+                              : tr(_mode == 1 ? 'no_recipes_hint' : 'no_products_hint'))
                       : EmptyState(
                           Icons.layers_outlined,
                           _filtering ? tr('not_found') : tr('materials_empty'),
