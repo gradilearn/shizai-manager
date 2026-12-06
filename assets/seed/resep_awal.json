@@ -4,19 +4,6 @@
  "exported_at": "2026-12-06T11:13:36",
  "products": [
   {
-   "id": 1,
-   "name": "Fukusashi",
-   "code": "",
-   "japanese_name": "ふくさし",
-   "category": "",
-   "description": "Bumbu fugu sashimi. シリコーン ditambahkan paling akhir (最終添加).",
-   "created_at": 1796523216833,
-   "last_opened_at": null,
-   "sort_order": 1,
-   "kind": 1,
-   "recipe_id": null
-  },
-  {
    "id": 2,
    "name": "Tare (Mazegohan-you)",
    "code": "",
@@ -26,32 +13,6 @@
    "created_at": 1796523216833,
    "last_opened_at": null,
    "sort_order": 2,
-   "kind": 1,
-   "recipe_id": null
-  },
-  {
-   "id": 3,
-   "name": "Tare (Nabemeshi-you)",
-   "code": "",
-   "japanese_name": "タレ（鍋飯用）",
-   "category": "",
-   "description": "Saus nabe meshi. Total 460 g.",
-   "created_at": 1796523216833,
-   "last_opened_at": null,
-   "sort_order": 3,
-   "kind": 1,
-   "recipe_id": null
-  },
-  {
-   "id": 4,
-   "name": "Saba no Shio Soboro Ajitsuke",
-   "code": "",
-   "japanese_name": "鯖の塩ソボロ味付け",
-   "category": "",
-   "description": "Bumbu soboro ikan saba. 飲料1Kに対し (per 1 kg).",
-   "created_at": 1796523216833,
-   "last_opened_at": null,
-   "sort_order": 4,
    "kind": 1,
    "recipe_id": null
   },
@@ -121,19 +82,6 @@
    "recipe_id": null
   },
   {
-   "id": 10,
-   "name": "Meishou Fumei (Youkakunin)",
-   "code": "",
-   "japanese_name": "（名称不明・要確認）",
-   "category": "",
-   "description": "Judul terpotong di foto. 原料1Kに対して (per 1 kg bahan baku).",
-   "created_at": 1796523216833,
-   "last_opened_at": null,
-   "sort_order": 10,
-   "kind": 1,
-   "recipe_id": null
-  },
-  {
    "id": 11,
    "name": "Shouga-ni",
    "code": "",
@@ -160,25 +108,12 @@
    "recipe_id": null
   },
   {
-   "id": 13,
-   "name": "Yaki Fugu 3-bi (Shio-aji)",
-   "code": "",
-   "japanese_name": "焼ふぐ 3尾（塩味）",
-   "category": "",
-   "description": "Fugu panggang 3 ekor, rasa asin.",
-   "created_at": 1796523216833,
-   "last_opened_at": null,
-   "sort_order": 13,
-   "kind": 1,
-   "recipe_id": null
-  },
-  {
    "id": 14,
    "name": "Yaki Fugu 3-bi (Shouyu-aji)",
    "code": "",
    "japanese_name": "焼ふぐ 3尾（醤油味）",
    "category": "",
-   "description": "Fugu panggang 3 ekor, rasa kecap.",
+   "description": "Fugu panggang 3 ekor, rasa kecap (醤油味).",
    "created_at": 1796523216833,
    "last_opened_at": null,
    "sort_order": 14,
@@ -204,7 +139,7 @@
    "code": "",
    "japanese_name": "棒寿司用酢飯",
    "category": "",
-   "description": "無洗米5Kに対し (per 5 kg beras tanpa dicuci).",
+   "description": "無洗米2.5Kに対し (per 2,5 kg beras tanpa dicuci).",
    "created_at": 1796523216833,
    "last_opened_at": null,
    "sort_order": 16,
@@ -217,7 +152,7 @@
    "code": "",
    "japanese_name": "アヒージョの味付け",
    "category": "",
-   "description": "Marinasi 20 menit.",
+   "description": "アヒージョの味付け, 20分 (marinasi 20 menit).",
    "created_at": 1796523216833,
    "last_opened_at": null,
    "sort_order": 17,
@@ -234,6 +169,71 @@
    "created_at": 1796523216833,
    "last_opened_at": null,
    "sort_order": 18,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 1,
+   "name": "Fugusashi",
+   "code": "",
+   "japanese_name": "ふぐさし",
+   "category": "",
+   "description": "Bumbu fugu sashimi (原料1Kに対して, per 1 kg bahan baku). シリコーン 少量, 最終添加 (paling akhir).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 1,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 3,
+   "name": "Tare (Kujira-meshi-you)",
+   "code": "",
+   "japanese_name": "タレ（鯨飯用）",
+   "category": "",
+   "description": "Saus nasi whale (鯨飯). Total 460 g.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 3,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 4,
+   "name": "Kujira no Shio Soboro Ajitsuke",
+   "code": "",
+   "japanese_name": "鯨の塩ソボロ味付け",
+   "category": "",
+   "description": "Per 1 kg (Tulisan \"…1Kに対し\" di foto kurang jelas).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 4,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 10,
+   "name": "Gohan no Otomo Umani",
+   "code": "",
+   "japanese_name": "ごはんのおとも 旨煮",
+   "category": "",
+   "description": "原料1Kに対して (per 1 kg bahan baku).",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 10,
+   "kind": 1,
+   "recipe_id": null
+  },
+  {
+   "id": 13,
+   "name": "Yaki Fugu 3-bi (Shio-aji / Kunsei-aji)",
+   "code": "",
+   "japanese_name": "焼ふぐ 3尾（塩味・燻製味）",
+   "category": "",
+   "description": "Fugu panggang 3 ekor, rasa asin / asap.",
+   "created_at": 1796523216833,
+   "last_opened_at": null,
+   "sort_order": 13,
    "kind": 1,
    "recipe_id": null
   }
@@ -483,15 +483,6 @@
    "default_unit": "",
    "sort_order": 0,
    "romaji": "Shaki Wasa"
-  },
-  {
-   "id": 14,
-   "name": "生わさび",
-   "code": "",
-   "category_id": 2,
-   "default_unit": "",
-   "sort_order": 0,
-   "romaji": "Nama Wasabi"
   },
   {
    "id": 15,
@@ -884,12 +875,12 @@
   {
    "product_id": 1,
    "sub_product_id": 1,
-   "material_id": 14,
+   "material_id": 27,
    "category_id": 2,
    "quantity": 80,
    "unit": "g",
    "specification": "",
-   "note": "Wasabi segar",
+   "note": "わさび",
    "sort_order": 13
   },
   {
@@ -1634,7 +1625,7 @@
    "sub_product_id": 13,
    "material_id": 1,
    "category_id": 2,
-   "quantity": 800,
+   "quantity": 600,
    "unit": "g",
    "specification": "",
    "note": "",
@@ -1780,7 +1771,7 @@
    "quantity": 0,
    "unit": "食塩水7%",
    "specification": "",
-   "note": "ボイル後（要確認）",
+   "note": "カットBボイル後",
    "sort_order": 1
   },
   {
